@@ -91,7 +91,7 @@ def test_jigsaw():
         assert sum(b["lean"] == "∧" for b in definition["blocks"]) == 3
         assert (
             example["english"]
-            == f"“The {puzzle['name']} is complete” exactly when it is not the case that “At least one piece is out of the {puzzle['name']}”"
+            == f"“The {puzzle['name']} is complete” if and only if it is not the case that “At least one piece is out of the {puzzle['name']}”"
         )
     for record in records:
         assert all("--" not in b["lean"] for b in record["blocks"])

@@ -391,53 +391,53 @@
       "source": "SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1111.lean",
       "blocks": [
         {
-          "endByte": 2328,
+          "endByte": 2332,
           "english": "\u201cThe Sunny Day Puzzle",
           "lean": "sunnyDayPuzzle",
           "role": "subject",
-          "startByte": 2314
+          "startByte": 2318
         },
         {
-          "endByte": 2313,
+          "endByte": 2317,
           "english": "is complete\u201d",
           "lean": "IsComplete",
           "role": "predicate",
-          "startByte": 2303
+          "startByte": 2307
         },
         {
-          "endByte": 2332,
-          "english": "exactly when",
+          "endByte": 2336,
+          "english": "if and only if",
           "lean": "\u2194",
-          "role": "symbol",
-          "startByte": 2329
-        },
-        {
-          "endByte": 2335,
-          "english": "it is not the case that",
-          "lean": "\u00ac",
           "role": "symbol",
           "startByte": 2333
         },
         {
-          "endByte": 2356,
+          "endByte": 2339,
+          "english": "it is not the case that",
+          "lean": "\u00ac",
+          "role": "symbol",
+          "startByte": 2337
+        },
+        {
+          "endByte": 2360,
           "english": "\u201cAt least one piece is out of the",
           "lean": "AtLeastOnePieceIsOut",
           "role": "predicate",
-          "startByte": 2336
+          "startByte": 2340
         },
         {
-          "endByte": 2371,
+          "endByte": 2375,
           "english": "Sunny Day Puzzle\u201d",
           "lean": "sunnyDayPuzzle",
           "role": "subject",
-          "startByte": 2357
+          "startByte": 2361
         }
       ],
-      "english": "\u201cThe Sunny Day Puzzle is complete\u201d exactly when it is not the case that \u201cAt least one piece is out of the Sunny Day Puzzle\u201d",
+      "english": "\u201cThe Sunny Day Puzzle is complete\u201d if and only if it is not the case that \u201cAt least one piece is out of the Sunny Day Puzzle\u201d",
       "lean": "example : IsComplete sunnyDayPuzzle \u2194 \u00ac AtLeastOnePieceIsOut sunnyDayPuzzle := by decide",
       "name": "@equivalence",
       "schema": "se-leanguish-1",
-      "sourceStartByte": 2293,
+      "sourceStartByte": 2297,
       "status": "reading"
     },
     {
@@ -569,53 +569,53 @@
       "source": "SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1111.lean",
       "blocks": [
         {
-          "endByte": 2363,
+          "endByte": 2367,
           "english": "\u201cThe Zoo Time Puzzle",
           "lean": "zooTimePuzzle",
           "role": "subject",
-          "startByte": 2350
+          "startByte": 2354
         },
         {
-          "endByte": 2349,
+          "endByte": 2353,
           "english": "is complete\u201d",
           "lean": "IsComplete",
           "role": "predicate",
-          "startByte": 2339
+          "startByte": 2343
         },
         {
-          "endByte": 2367,
-          "english": "exactly when",
+          "endByte": 2371,
+          "english": "if and only if",
           "lean": "\u2194",
-          "role": "symbol",
-          "startByte": 2364
-        },
-        {
-          "endByte": 2370,
-          "english": "it is not the case that",
-          "lean": "\u00ac",
           "role": "symbol",
           "startByte": 2368
         },
         {
-          "endByte": 2391,
+          "endByte": 2374,
+          "english": "it is not the case that",
+          "lean": "\u00ac",
+          "role": "symbol",
+          "startByte": 2372
+        },
+        {
+          "endByte": 2395,
           "english": "\u201cAt least one piece is out of the",
           "lean": "AtLeastOnePieceIsOut",
           "role": "predicate",
-          "startByte": 2371
+          "startByte": 2375
         },
         {
-          "endByte": 2405,
+          "endByte": 2409,
           "english": "Zoo Time Puzzle\u201d",
           "lean": "zooTimePuzzle",
           "role": "subject",
-          "startByte": 2392
+          "startByte": 2396
         }
       ],
-      "english": "\u201cThe Zoo Time Puzzle is complete\u201d exactly when it is not the case that \u201cAt least one piece is out of the Zoo Time Puzzle\u201d",
+      "english": "\u201cThe Zoo Time Puzzle is complete\u201d if and only if it is not the case that \u201cAt least one piece is out of the Zoo Time Puzzle\u201d",
       "lean": "example : IsComplete zooTimePuzzle \u2194 \u00ac AtLeastOnePieceIsOut zooTimePuzzle := by decide",
       "name": "@equivalence",
       "schema": "se-leanguish-1",
-      "sourceStartByte": 2329,
+      "sourceStartByte": 2333,
       "status": "reading"
     }
   ]

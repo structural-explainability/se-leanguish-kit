@@ -80,6 +80,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
 ```shell
 ./rel.ps1
+uv sync --reinstall-package se-leanguish-kit
 ./sit.ps1
 uvx cffconvert --validate
 uvx --with packaging validate-pyproject pyproject.toml

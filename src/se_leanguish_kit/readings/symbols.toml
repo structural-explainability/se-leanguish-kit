@@ -49,7 +49,7 @@ hook = "A caret, or the pointed top of a capital A"
 [[reading]]
 id = "iff"
 lean = "↔"
-english = "exactly when"
+english = "if and only if"
 hook = "An arrow pointing in both directions"
 
 [[reading]]

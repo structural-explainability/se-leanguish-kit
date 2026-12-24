@@ -14,60 +14,73 @@
 [![Links](https://github.com/structural-explainability/se-leanguish-kit/actions/workflows/links.yml/badge.svg?branch=main)](https://github.com/structural-explainability/se-leanguish-kit/actions/workflows/links.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-enabled-brightgreen.svg)](https://github.com/structural-explainability/se-leanguish-kit/security)
 
-> Shared Lean and Python tooling for generating structured English readings linked to Lean source.
+> Source-linked English readings of formal mathematics.
 
-SE Leanguish Kit uses Lean to parse and elaborate trusted source files.
-It links the words of a reading to the Lean that produced them.
-Defining a proposition gives it a name. Whether it is True is a separate question.
+SE Leanguish Kit generates structured English readings
+from supported Lean expressions, preserving the connection
+between formal statements and their human-readable meaning.
+
+## Project Goal
+
+Make formal reasoning readable.
+
+## Example: A Lean Proposition
+
+```lean
+∀ piece ∈ puzzle.pieces,
+  IsInTheCorrectPosition piece
+```
+
+## Becomes an English Reading
+
+For all pieces in the puzzle's collection of pieces,
+the piece is in the correct position.
+
+## Note: Propositions Can Be True or False
+
+A **proposition** is a statement that can be **True** or **False**.
+
+A reading says what a proposition **means**.
+
+Whether it is True is a separate question.
+
+## Additional Examples
+
+| Lean                                                                | English reading                                                                                                               |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `∃ piece ∈ puzzle.pieces, ¬ IsInTheCorrectPosition piece`           | There exists (at least one) piece in the puzzle's collection of pieces that is not in the correct position                    |
+| `IsComplete sunnyDayPuzzle ↔ ¬ AtLeastOnePieceIsOut sunnyDayPuzzle` | “The Sunny Day Puzzle is complete” if and only if it is not the case that “At least one piece is out of the Sunny Day Puzzle” |
+
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/)
+- [Lean](https://lean-lang.org/install/)
 
 ## Command-line usage
 
-From the repository root with uv and the Lean toolchain installed, run the following commands.
+From the root folder of the [Puzzle Explorer](https://github.com/structural-explainability/se-explore-jigsaw), run the following commands.
 
-```powershell
-uv sync
-lake build --wfail
-lake test
-uv run se-leanguish-kit --help
-uv run se-leanguish-kit --version
-uv run se-leanguish-kit tests/jigsaw
+```shell
+uvx se-leanguish-kit@latest --help
+uvx se-leanguish-kit@latest --version
+uvx se-leanguish-kit@latest .
 ```
 
-To try the local package through uvx before publication, run the following command.
+The last command writes the readings as JSON.
+Lean can run code in the files it reads,
+so use only in trusted projects.
 
-```powershell
-uvx --from . se-leanguish-kit tests/jigsaw
-```
+## Supported Lean (Early Version)
 
-The supplied Jigsaw fixture contains both puzzles in state `1111`.
-For other states, supply the path to a trusted Jigsaw checkout with generated state files.
+This version reads the Four-Piece Board Puzzle definitions in the
+[Puzzle Explorer](https://github.com/structural-explainability/se-explore-jigsaw).
+It reads `def`, `∀`, `∃`, `∈`, `∧`, `¬`, and `↔` in the forms those definitions use.
+It does not translate arbitrary Lean or proofs.
+If a reading is missing, the kit stops and says so.
 
-```powershell
-uv run se-leanguish-kit ..\..\se-explores\se-explore-jigsaw --state 0111
-```
+## The Name
 
-## Relationship to other SE projects
-
-| Project | Responsibility |
-| --- | --- |
-| SE Leanguish Kit | Read supported Lean syntax and export source-linked JSON. |
-| SE Explore: Puzzles | Supply puzzle names, pieces, Lean definitions, and decisions. |
-| SE Theory: Persistence | Supply the Consistent definition for the experimental reading. |
-| Explorers and illuminators | Choose how to display the paired blocks. |
-
-The command reads Jigsaw inputs and writes JSON to standard output.
-The Persistence reading is available separately in `examples/persistence.json`.
-It is a draft. The kit does not translate arbitrary Lean or proofs.
-
-## Validation
-
-```powershell
-uv run pytest
-uv run ruff check
-uv run ty check
-uv run zensical build
-uv build
-```
+Leanguish is “Lean”, “language”, and “English” squished together.
 
 ## Authority Manifest
 

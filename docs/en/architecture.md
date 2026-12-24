@@ -9,10 +9,10 @@ checks the byte ranges, and assembles the JSON bundle.
 
 The English words are in TOML tables in `src/se_leanguish_kit/readings`.
 
-| Table | Contents |
-| --- | --- |
-| `symbols.toml` | Words and memory hooks for Lean symbols |
-| `jigsaw.toml` | Words for the Jigsaw predicates and collections |
+| Table          | Contents                                        |
+| -------------- | ----------------------------------------------- |
+| `symbols.toml` | Words and memory hooks for Lean symbols         |
+| `jigsaw.toml`  | Words for the Jigsaw predicates and collections |
 
 Lean recognizes the shape of an expression and sets the word order.
 The tables supply only the words.
