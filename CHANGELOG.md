@@ -14,15 +14,6 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [0.6.1] - 2026-12-24
 
-### Changed
-
-- Version numbering continues from 0.6.
-  The contents are the same as 0.1.0.
-
----
-
-## [0.1.0] - 2026-12-24
-
 ### Added
 
 - Lean reader and structured English readings with source positions.
@@ -140,6 +131,5 @@ git push origin :refs/tags/vX.Y.Z
 
 [Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.6.1...HEAD
 [0.6.1]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.6.1
-[0.1.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
