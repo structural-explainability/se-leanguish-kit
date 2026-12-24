@@ -1,0 +1,36 @@
+# ============================================================
+# Four-Piece Board Puzzle Definitions
+# se-explore-jigsaw
+# ============================================================
+# The two wooden puzzles of the Four-Piece Board Puzzle investigation.
+#
+# REQ: Each puzzle has four pieces, listed in the order of their
+#      correct positions (position1 to position4).
+# REQ: `id` is the piece's Lean name; `english` is how a participant
+#      reads it in a proposition; `label` names it on the board.
+# REQ: The Lean of every puzzle state is generated from this file and
+#      templates/FourPiecesState.lean.template:
+#      uv run se-explore-jigsaw generate
+
+schema = "se-explore-puzzles-1"
+repo = "se-explore-jigsaw"
+
+[[puzzle]]
+id = "SunnyDayPuzzle"
+name = "Sunny Day Puzzle"
+pieces = [
+    { id = "sunPiece", english = "The sun piece", label = "Sun piece" },
+    { id = "housePiece", english = "The house piece", label = "House piece" },
+    { id = "dogPiece", english = "The dog piece", label = "Dog piece" },
+    { id = "treePiece", english = "The tree piece", label = "Tree piece" },
+]
+
+[[puzzle]]
+id = "ZooTimePuzzle"
+name = "Zoo Time Puzzle"
+pieces = [
+    { id = "elephantPiece", english = "The elephant piece", label = "Elephant piece" },
+    { id = "tigerPiece", english = "The tiger piece", label = "Tiger piece" },
+    { id = "monkeyPiece", english = "The monkey piece", label = "Monkey piece" },
+    { id = "giraffePiece", english = "The giraffe piece", label = "Giraffe piece" },
+]

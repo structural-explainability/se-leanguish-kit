@@ -1,0 +1,266 @@
+# ============================================================
+# Four-Piece Board Puzzle: participant-facing text
+# ============================================================
+# REQ: Every word a participant reads on the page, other than Lean source
+#      and reference descriptions, lives here, so curriculum boundary
+#      checks can read exactly what participants read.
+# REQ: Use plain nouns for labels.
+# REQ: Do not introduce vocabulary reserved for later pages
+#      (see investigations/01-four-pieces/FourPieces.md, Scope).
+# OBS: Shared sections reach every Four-Piece Board Puzzle page; lean_file, truth_table
+#      reach FP4 to FP7 and source FP3 to FP7; [fp1] to [fp7] and [hp1] reach only their
+#      own page. HP1 reads page, theme, answer, nav, lean_file and source too.
+# REQ: Compare answers as agreeing or differing, never as right or wrong.
+#      The definition is not an authority on what complete should mean.
+# OBS: Words in braces, such as {n}, are filled in by the page.
+
+[page]
+title = "Four-Piece Board Puzzle · SE Explore: Puzzles"
+kicker = "SE Explore · Jigsaw"
+home = "Home"
+references = "References"
+reading_lean = "Reading Lean"
+reading_lean_url = "https://structural-explainability.github.io/.github/en/reference/reading-lean/"
+symbols = "Mathematical Symbols"
+symbols_url = "https://structural-explainability.github.io/.github/en/reference/mathematical-symbols/"
+new_tab = "(opens in a new tab)"
+investigation = "Four-Piece Board Puzzle"
+
+[question]
+text = "Is the puzzle complete?"
+definition_used = "Here, “The {puzzle} is complete” means “Every piece is in the correct position.” That is the definition we are using."
+
+[choose]
+label = "Puzzle"
+
+[theme]
+label = "Theme"
+system = "System"
+light = "Light"
+dark = "Dark"
+aria = "Theme: {theme}. Press to change."
+
+[puzzle]
+aria = "The {puzzle} is a wooden board puzzle. Each piece is either in its correct position on the board or out of place on the table."
+out = "Table · Out of place"
+piece_in = "{piece} is in the correct position. Press to take it out."
+piece_out = "{piece} is out of place on the table. Press to put it back."
+slot_aria = "The place for {piece}. Press to put it back."
+hint = "This wooden board puzzle starts with all four pieces in place. What happens when you take one out? Click a piece to move it to the table. Click it again to put it back. Then answer."
+
+[definition]
+english = "English"
+lean = "Lean"
+
+[answer]
+prompt = "Is the puzzle complete? Your answer:"
+true = "True"
+false = "False"
+agree = "You answered {answer}. The definition also answers {definition}, because {reason}."
+differ = "You answered {answer}. The definition answers {definition}, because {reason}."
+all_true = "all four sentences are True"
+one_false = "{sentences} is False"
+many_false = "{sentences} are False"
+quote = "“{sentence}”"
+list_and = " and "
+
+[nav]
+part = "Part {n} of 7"
+back = "Back: {title}"
+next = "Next: Part {n} of 7"
+next_investigation = "Next: Hundred Pieces"
+
+[lean_file]
+file = "Show the Lean file for {puzzle} as it is now"
+file_title = "The Lean file for {puzzle} as it is now"
+file_note = "Lean checks every line of this file whenever the project is built."
+file_link = "The Lean file for {puzzle} as it is now"
+close = "Close"
+
+[truth_table]
+title = "Truth table"
+note = "Each row is one state of {puzzle}. Lean decided every True and False. The highlighted row is the puzzle as it is now."
+every = "{puzzle} is complete"
+columns = "Each piece column: the piece is in the correct position."
+
+[source]
+label = "Where the True and False come from"
+decided = "Lean decided every True and False in all {count} puzzle states. This page only looks them up."
+file = "Data: {file}"
+sha = "SHA-256: {sha}"
+
+# === FP1: Is the puzzle complete? ===
+
+[fp1]
+title = "Is the puzzle complete?"
+intro_title = "Can a Computer Check Our Thinking?"
+intro = [
+  "There is a special way of writing down our thinking, called Lean, so carefully that a computer can check every step. Then the answer does not rest on anyone's say-so.",
+  "This year, a proof of the Riemann hypothesis, a famous math problem that had stood unsolved for over 160 years, was written with help from AI. It runs to about 17 million lines of Lean, and computers checked every step. Science Magazine named AI's impact on mathematics its “2026 Breakthrough of the Year”.",
+  "Mathematics is moving fast. In October 2026, two independent teams working with AI extended a new mathematical result within a day of release. Lean checked every step.",
+  "Every True and False on this page came from Lean too.",
+]
+learn_question = "Would you like to learn more about how our exploration translates into the Lean language?"
+yes = "Yes"
+no = "No"
+no_note = "That's fine. The question stays here if you change your mind."
+
+# === FP2: How do we name things? ===
+
+[fp2]
+title = "How do we name things?"
+lead = "Here is the same puzzle. In Lean, def means “define the custom name”, and : means “of the type”."
+step1 = "Four names"
+head1 = "A custom name for each piece"
+note1 = "Each line gives one piece its own name. Piece is the type: it says what kind of thing we are naming."
+reading = "Define the custom name {name} of the type Piece"
+note2 = "The letters after def are our choice. We could have chosen Banana, and Lean would accept it. We chose {name} because it is easy to read. In the Lean file, the rest of each line says where the piece is right now."
+
+# === FP3: How does a computer check it? ===
+
+[fp3]
+title = "How does a computer check it?"
+lead = "Here is the same puzzle and the same definition, written so that a computer can check it."
+step1 = "Four propositions"
+head1 = "Sentences that are True or False"
+note1 = "Each sentence inside quotation marks is a statement that can be True or False. We call such a statement a proposition."
+note1b = "IsInTheCorrectPosition is a custom name too, defined with def, just like the names of the pieces. Each Lean line says what its English line says. Notice which words stay the same and which words change. Lean decided each True and False."
+
+# === FP4: Can we join them with “and”? ===
+
+[fp4]
+title = "Can we join them with “and”?"
+lead = "The symbol ∧ looks like a little pointed roof or a caret (∧). Think of the pointed top of a capital A, for And. Read ∧ as “and”."
+step1 = "Joined with “and”"
+head1 = "We can define a “PuzzleIsComplete” proposition as all four propositions joined with “and”."
+join = "Join them with “and”"
+def_note = "In Lean, def means “define the custom name”, : means “of the type”, Prop means “proposition” (a statement that can be True or False), and := means “as”. Defining a name says what it stands for. It does not say that the proposition is True."
+read_title = "How do I read this definition?"
+read_parts = [
+  "Define the custom name",
+  "{name}",
+  "of the type",
+  "proposition (a statement that can be True or False)",
+  "as",
+  "and",
+]
+note2 = "The symbol ∧ looks like a caret (∧) or the pointed top of a capital A, for And. Read ∧ as “and”. We use it to join two propositions to make a new proposition. The combined proposition is True exactly when both individual propositions are True. Notice that “and” appears outside the quotation marks. Here we have joined four propositions using three ∧ symbols. “The {puzzle} is complete” is True exactly when all four propositions are True. For the {puzzle} as it is now, Lean decides:"
+
+# === FP5: What goes in the blank? ===
+
+[fp5]
+title = "What goes in the blank?"
+lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Which words stay the same, and which words change?"
+step1 = "The repeated part"
+head1 = "The same sentence with a blank"
+note1 = "Notice the repeated words “is in the correct position”. Imagine a sentence with a blank. “___ is in the correct position.” In Lean, we write IsInTheCorrectPosition ___. A sentence with a blank is like a predicate. Fill in the blank with a particular piece and we have a proposition, which is True or False."
+
+# === FP6: One definition for all puzzles? ===
+
+[fp6]
+title = "One definition for all puzzles?"
+lead = "Sunny Day Puzzle and Zoo Time Puzzle each have their own definition. Could one definition work for all puzzles?"
+step1 = "For all pieces in the puzzle"
+head1 = "One definition for any puzzle"
+read_title = "How do I read this definition?"
+read_parts = [
+  ["def", "Define the custom name"],
+  ["IsComplete", "The name we chose for “is complete”"],
+  ["(", "Begin describing the input."],
+  ["puzzle", "The name we give the puzzle we are talking about"],
+  [":", "is of type"],
+  ["Puzzle", "The type of the input"],
+  [")", "Finish describing the input."],
+  [":", "The result is of type"],
+  ["Prop", "proposition (a statement that can be True or False)"],
+  [":=", "as"],
+  ["∀", "For all"],
+  ["piece", "piece"],
+  ["∈", "in"],
+  ["puzzle.pieces", "the puzzle’s collection of pieces"],
+  [",", "Pause before saying what must be true."],
+  ["IsInTheCorrectPosition", "“___ is in the correct position”"],
+  ["piece", "Use that same piece to fill in the blank."],
+]
+note2 = "The symbol ∀ looks like an upside-down A, for All. Read it as “for all”. The symbol ∈ means “is an element of” or “belongs to”. Read puzzle.pieces as “the puzzle's collection of pieces”. Putting it all together, “For all pieces in the puzzle's collection of pieces, the piece is in the correct position.” A piece still belongs to the puzzle even when it is sitting on the table."
+values = "For the {puzzle} as it is now, Lean decides both:"
+same = "Lean checks that the two definitions give the same answer, in every state of both puzzles."
+all = "IsComplete {value}"
+
+# === FP7: Is at least one piece out? ===
+
+[fp7]
+title = "Is at least one piece out?"
+prompt = "Is at least one piece out? Your answer:"
+definition_used = "Here, “At least one piece is out” means “There exists at least one piece belonging to the {puzzle} that is not in the correct position.”"
+step1 = "1 · There exists"
+head1 = "Does there exist a piece that is out?"
+note1 = "The symbol ∃ looks like a backwards E, for Exists. Read it as “there exists at least one”. Remember that ∈ means “is an element of”. The symbol ¬ looks like a minus sign with one end bent down. Read it as “not” or “it is not true that”. Putting it all together, “There exists at least one piece belonging to the puzzle that is not in the correct position.” For the {puzzle} as it is now, Lean decides:"
+step2 = "2 · Two ways to reason"
+head2 = "Different reasoning, same answer"
+one = "One way is to ask whether “Every piece is in the correct position” is True. If so, the puzzle is complete."
+another = "Another way is to ask whether “At least one piece is out” is False. If so, the puzzle is complete."
+note2 = "The symbol ↔ looks like an arrow pointing in both directions. Read it as “exactly when”. We can reason in both directions. If the puzzle is complete, no piece is out. If no piece is out, the puzzle is complete. Lean checks that the two ways give the same answer in every state of both puzzles. For the {puzzle} as it is now, Lean decides:"
+every_in = "Every piece is in the correct position."
+none_out = "It is “not true” that “at least one” piece is out."
+some_out = "At least one piece is out"
+none_out_column = "Not “at least one” piece out"
+
+# === HP1: Hundred Pieces, part 1 ===
+
+[hp1]
+investigation = "Hundred Pieces"
+part = "Part 1"
+title = "Is the puzzle complete?"
+situation = "Situation"
+board_aria = "The Hot-Air Balloon puzzle: 100 pieces, 10 rows of 10."
+table = "On the table"
+lost = "Lost"
+lost_note = "We know this piece is lost."
+none = "None"
+hint = "The board stays the same while you compare definitions. Choose another situation to see another board."
+prompt = "Is the puzzle complete? Your answer:"
+yes = "Yes"
+no = "No"
+depends = "It depends"
+yes_note = "Yes is a reasonable place to start. You may mean that every piece we have is in its correct position."
+no_note = "No is a reasonable place to start. You may mean that a complete puzzle has all of its pieces in their correct positions."
+depends_note = "It depends is a reasonable place to start. You may mean that we first need to agree on what complete means."
+then = "Each of these is a reasonable way to mean complete. Here are two definitions, said exactly. Under each one, the puzzle is complete or it is not: True or False."
+definitions_title = "Two definitions"
+original_name = "Complete using all original pieces"
+original_english = "For all pieces in the original pieces, the piece is in the correct position."
+original_count = "Original pieces: {n}"
+available_name = "Complete using all available pieces"
+available_english = "For all pieces in the available pieces, the piece is in the correct position."
+available_count = "Available pieces: {n}"
+show = "Show these pieces"
+shown = "Showing these pieces"
+predict = "Under this definition, is the puzzle complete? Your prediction:"
+agree = "You predicted {prediction}. Lean also decides {value}, because {reason}."
+differ = "You predicted {prediction}. Lean decides {value}, because {reason}."
+reason_all = "all {n} {collection} pieces are in their correct positions"
+reason_one = "the piece for row {row}, column {column} is one of the {collection} pieces, and it is {where}"
+original_word = "original"
+available_word = "available"
+where_lost = "lost"
+where_onTheTable = "on the table"
+same_board = "The board has not changed. Only the definition has."
+file = "Show the Lean file for this situation"
+file_link = "The Lean file for this situation"
+file_title = "The Lean file for {situation}"
+decided = "Lean decided every True and False, and where every piece is, in all {count} situations. This page only looks them up."
+lean_title = "In Lean"
+step1 = "1 · Two definitions"
+head1 = "Which pieces matter?"
+note1 = "The predicate is the same. For all is the same. The puzzle is the same. Only the collection of pieces each definition reasons about changes: originalPieces or availablePieces."
+step2 = "2 · The available pieces"
+head2 = "The original pieces that are not lost"
+note2 = "filter keeps the original pieces whose state is not lost. != is how Lean writes is not. A piece on the table is still available."
+situations_title = "Situations"
+situations_note = "Lean decided every True and False. The highlighted row is the situation shown."
+in_place = "In place"
+on_table = "On the table"
+lost_column = "Lost"
+original_column = "Using original pieces"
+available_column = "Using available pieces"

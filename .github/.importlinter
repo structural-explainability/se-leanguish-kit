@@ -1,0 +1,16 @@
+# .github/.importlinter
+# contract checks (should be all kept, 0 broken)
+# $env:PYTHONPATH = "src"
+# uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter
+
+[importlinter]
+root_package = se_leanguish_kit
+
+[importlinter:contract:package-import]
+name = Importing the package must not load the CLI
+type = forbidden
+as_packages = False
+source_modules =
+    se_leanguish_kit
+forbidden_modules =
+    se_leanguish_kit.cli

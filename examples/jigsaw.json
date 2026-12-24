@@ -1,0 +1,629 @@
+{
+  "schema": "se-leanguish-jigsaw-1",
+  "state": "1111",
+  "readings": [
+    {
+      "source": "SE/Explore/Jigsaw/FourPieces/Propositions.lean",
+      "blocks": [
+        {
+          "endByte": 1068,
+          "english": "Define the custom name",
+          "lean": "def",
+          "role": "symbol",
+          "startByte": 1065
+        },
+        {
+          "endByte": 1079,
+          "english": "IsComplete",
+          "lean": "IsComplete",
+          "role": "name",
+          "startByte": 1069
+        },
+        {
+          "endByte": 1081,
+          "english": "(",
+          "lean": "(",
+          "role": "symbol",
+          "startByte": 1080
+        },
+        {
+          "endByte": 1087,
+          "english": "puzzle",
+          "lean": "puzzle",
+          "role": "parameter",
+          "startByte": 1081
+        },
+        {
+          "endByte": 1089,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 1088
+        },
+        {
+          "endByte": 1096,
+          "english": "Puzzle",
+          "lean": "Puzzle",
+          "role": "type",
+          "startByte": 1090
+        },
+        {
+          "endByte": 1097,
+          "english": ")",
+          "lean": ")",
+          "role": "symbol",
+          "startByte": 1096
+        },
+        {
+          "endByte": 1099,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 1098
+        },
+        {
+          "endByte": 1104,
+          "english": "proposition (a statement that can be True or False)",
+          "lean": "Prop",
+          "role": "symbol",
+          "startByte": 1100
+        },
+        {
+          "endByte": 1107,
+          "english": "as",
+          "lean": ":=",
+          "role": "symbol",
+          "startByte": 1105
+        },
+        {
+          "endByte": 1113,
+          "english": "For all",
+          "lean": "\u2200",
+          "role": "symbol",
+          "startByte": 1110
+        },
+        {
+          "endByte": 1119,
+          "english": "pieces",
+          "lean": "piece",
+          "role": "binder",
+          "startByte": 1114
+        },
+        {
+          "endByte": 1123,
+          "english": "in",
+          "lean": "\u2208",
+          "role": "symbol",
+          "startByte": 1120
+        },
+        {
+          "endByte": 1137,
+          "english": "the puzzle's collection of pieces",
+          "lean": "puzzle.pieces",
+          "role": "collection",
+          "startByte": 1124
+        },
+        {
+          "endByte": 1138,
+          "english": ", the following statement is True",
+          "lean": ",",
+          "role": "symbol",
+          "startByte": 1137
+        },
+        {
+          "endByte": 1171,
+          "english": "\u201cThe piece",
+          "lean": "piece",
+          "role": "subject",
+          "startByte": 1166
+        },
+        {
+          "endByte": 1165,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 1143
+        }
+      ],
+      "english": "Define the custom name IsComplete (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as For all pieces in the puzzle's collection of pieces, the following statement is True \u201cThe piece is in the correct position\u201d",
+      "lean": "def IsComplete (puzzle : Puzzle) : Prop :=\n  \u2200 piece \u2208 puzzle.pieces,\n    IsInTheCorrectPosition piece",
+      "name": "IsComplete",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 1065,
+      "status": "reading"
+    },
+    {
+      "source": "SE/Explore/Jigsaw/FourPieces/Propositions.lean",
+      "blocks": [
+        {
+          "endByte": 1397,
+          "english": "Define the custom name",
+          "lean": "def",
+          "role": "symbol",
+          "startByte": 1394
+        },
+        {
+          "endByte": 1418,
+          "english": "AtLeastOnePieceIsOut",
+          "lean": "AtLeastOnePieceIsOut",
+          "role": "name",
+          "startByte": 1398
+        },
+        {
+          "endByte": 1420,
+          "english": "(",
+          "lean": "(",
+          "role": "symbol",
+          "startByte": 1419
+        },
+        {
+          "endByte": 1426,
+          "english": "puzzle",
+          "lean": "puzzle",
+          "role": "parameter",
+          "startByte": 1420
+        },
+        {
+          "endByte": 1428,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 1427
+        },
+        {
+          "endByte": 1435,
+          "english": "Puzzle",
+          "lean": "Puzzle",
+          "role": "type",
+          "startByte": 1429
+        },
+        {
+          "endByte": 1436,
+          "english": ")",
+          "lean": ")",
+          "role": "symbol",
+          "startByte": 1435
+        },
+        {
+          "endByte": 1438,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 1437
+        },
+        {
+          "endByte": 1443,
+          "english": "proposition (a statement that can be True or False)",
+          "lean": "Prop",
+          "role": "symbol",
+          "startByte": 1439
+        },
+        {
+          "endByte": 1446,
+          "english": "as",
+          "lean": ":=",
+          "role": "symbol",
+          "startByte": 1444
+        },
+        {
+          "endByte": 1452,
+          "english": "There exists (at least one)",
+          "lean": "\u2203",
+          "role": "symbol",
+          "startByte": 1449
+        },
+        {
+          "endByte": 1458,
+          "english": "piece",
+          "lean": "piece",
+          "role": "binder",
+          "startByte": 1453
+        },
+        {
+          "endByte": 1462,
+          "english": "in",
+          "lean": "\u2208",
+          "role": "symbol",
+          "startByte": 1459
+        },
+        {
+          "endByte": 1476,
+          "english": "the puzzle's collection of pieces",
+          "lean": "puzzle.pieces",
+          "role": "collection",
+          "startByte": 1463
+        },
+        {
+          "endByte": 1477,
+          "english": "for which the following statement is",
+          "lean": ",",
+          "role": "symbol",
+          "startByte": 1476
+        },
+        {
+          "endByte": 1484,
+          "english": "not True",
+          "lean": "\u00ac",
+          "role": "symbol",
+          "startByte": 1482
+        },
+        {
+          "endByte": 1513,
+          "english": "\u201cThe piece",
+          "lean": "piece",
+          "role": "subject",
+          "startByte": 1508
+        },
+        {
+          "endByte": 1507,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 1485
+        }
+      ],
+      "english": "Define the custom name AtLeastOnePieceIsOut (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as There exists (at least one) piece in the puzzle's collection of pieces for which the following statement is not True \u201cThe piece is in the correct position\u201d",
+      "lean": "def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n  \u2203 piece \u2208 puzzle.pieces,\n    \u00ac IsInTheCorrectPosition piece",
+      "name": "AtLeastOnePieceIsOut",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 1394,
+      "status": "reading"
+    },
+    {
+      "puzzle": "SunnyDayPuzzle",
+      "source": "SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1111.lean",
+      "blocks": [
+        {
+          "endByte": 780,
+          "english": "Define the custom name",
+          "lean": "def",
+          "role": "symbol",
+          "startByte": 777
+        },
+        {
+          "endByte": 805,
+          "english": "SunnyDayPuzzleIsComplete",
+          "lean": "SunnyDayPuzzleIsComplete",
+          "role": "name",
+          "startByte": 781
+        },
+        {
+          "endByte": 807,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 806
+        },
+        {
+          "endByte": 812,
+          "english": "proposition (a statement that can be True or False)",
+          "lean": "Prop",
+          "role": "symbol",
+          "startByte": 808
+        },
+        {
+          "endByte": 815,
+          "english": "as",
+          "lean": ":=",
+          "role": "symbol",
+          "startByte": 813
+        },
+        {
+          "endByte": 849,
+          "english": "\u201cThe sun piece",
+          "lean": "sunPiece",
+          "role": "subject",
+          "startByte": 841
+        },
+        {
+          "endByte": 840,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 818
+        },
+        {
+          "endByte": 853,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 850
+        },
+        {
+          "endByte": 889,
+          "english": "\u201cThe house piece",
+          "lean": "housePiece",
+          "role": "subject",
+          "startByte": 879
+        },
+        {
+          "endByte": 878,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 856
+        },
+        {
+          "endByte": 893,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 890
+        },
+        {
+          "endByte": 927,
+          "english": "\u201cThe dog piece",
+          "lean": "dogPiece",
+          "role": "subject",
+          "startByte": 919
+        },
+        {
+          "endByte": 918,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 896
+        },
+        {
+          "endByte": 931,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 928
+        },
+        {
+          "endByte": 966,
+          "english": "\u201cThe tree piece",
+          "lean": "treePiece",
+          "role": "subject",
+          "startByte": 957
+        },
+        {
+          "endByte": 956,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 934
+        }
+      ],
+      "english": "Define the custom name SunnyDayPuzzleIsComplete of the type proposition (a statement that can be True or False) as \u201cThe sun piece is in the correct position\u201d and \u201cThe house piece is in the correct position\u201d and \u201cThe dog piece is in the correct position\u201d and \u201cThe tree piece is in the correct position\u201d",
+      "lean": "def SunnyDayPuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition sunPiece \u2227\n  IsInTheCorrectPosition housePiece \u2227\n  IsInTheCorrectPosition dogPiece \u2227\n  IsInTheCorrectPosition treePiece",
+      "name": "SunnyDayPuzzleIsComplete",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 777,
+      "status": "reading"
+    },
+    {
+      "puzzle": "SunnyDayPuzzle",
+      "source": "SE/Explore/Jigsaw/FourPieces/SunnyDayPuzzle/State1111.lean",
+      "blocks": [
+        {
+          "endByte": 2328,
+          "english": "\u201cThe Sunny Day Puzzle",
+          "lean": "sunnyDayPuzzle",
+          "role": "subject",
+          "startByte": 2314
+        },
+        {
+          "endByte": 2313,
+          "english": "is complete\u201d",
+          "lean": "IsComplete",
+          "role": "predicate",
+          "startByte": 2303
+        },
+        {
+          "endByte": 2332,
+          "english": "exactly when",
+          "lean": "\u2194",
+          "role": "symbol",
+          "startByte": 2329
+        },
+        {
+          "endByte": 2335,
+          "english": "it is not the case that",
+          "lean": "\u00ac",
+          "role": "symbol",
+          "startByte": 2333
+        },
+        {
+          "endByte": 2356,
+          "english": "\u201cAt least one piece is out of the",
+          "lean": "AtLeastOnePieceIsOut",
+          "role": "predicate",
+          "startByte": 2336
+        },
+        {
+          "endByte": 2371,
+          "english": "Sunny Day Puzzle\u201d",
+          "lean": "sunnyDayPuzzle",
+          "role": "subject",
+          "startByte": 2357
+        }
+      ],
+      "english": "\u201cThe Sunny Day Puzzle is complete\u201d exactly when it is not the case that \u201cAt least one piece is out of the Sunny Day Puzzle\u201d",
+      "lean": "example : IsComplete sunnyDayPuzzle \u2194 \u00ac AtLeastOnePieceIsOut sunnyDayPuzzle := by decide",
+      "name": "@equivalence",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 2293,
+      "status": "reading"
+    },
+    {
+      "puzzle": "ZooTimePuzzle",
+      "source": "SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1111.lean",
+      "blocks": [
+        {
+          "endByte": 800,
+          "english": "Define the custom name",
+          "lean": "def",
+          "role": "symbol",
+          "startByte": 797
+        },
+        {
+          "endByte": 824,
+          "english": "ZooTimePuzzleIsComplete",
+          "lean": "ZooTimePuzzleIsComplete",
+          "role": "name",
+          "startByte": 801
+        },
+        {
+          "endByte": 826,
+          "english": "of the type",
+          "lean": ":",
+          "role": "symbol",
+          "startByte": 825
+        },
+        {
+          "endByte": 831,
+          "english": "proposition (a statement that can be True or False)",
+          "lean": "Prop",
+          "role": "symbol",
+          "startByte": 827
+        },
+        {
+          "endByte": 834,
+          "english": "as",
+          "lean": ":=",
+          "role": "symbol",
+          "startByte": 832
+        },
+        {
+          "endByte": 873,
+          "english": "\u201cThe elephant piece",
+          "lean": "elephantPiece",
+          "role": "subject",
+          "startByte": 860
+        },
+        {
+          "endByte": 859,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 837
+        },
+        {
+          "endByte": 877,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 874
+        },
+        {
+          "endByte": 913,
+          "english": "\u201cThe tiger piece",
+          "lean": "tigerPiece",
+          "role": "subject",
+          "startByte": 903
+        },
+        {
+          "endByte": 902,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 880
+        },
+        {
+          "endByte": 917,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 914
+        },
+        {
+          "endByte": 954,
+          "english": "\u201cThe monkey piece",
+          "lean": "monkeyPiece",
+          "role": "subject",
+          "startByte": 943
+        },
+        {
+          "endByte": 942,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 920
+        },
+        {
+          "endByte": 958,
+          "english": "and",
+          "lean": "\u2227",
+          "role": "symbol",
+          "startByte": 955
+        },
+        {
+          "endByte": 996,
+          "english": "\u201cThe giraffe piece",
+          "lean": "giraffePiece",
+          "role": "subject",
+          "startByte": 984
+        },
+        {
+          "endByte": 983,
+          "english": "is in the correct position\u201d",
+          "lean": "IsInTheCorrectPosition",
+          "role": "predicate",
+          "startByte": 961
+        }
+      ],
+      "english": "Define the custom name ZooTimePuzzleIsComplete of the type proposition (a statement that can be True or False) as \u201cThe elephant piece is in the correct position\u201d and \u201cThe tiger piece is in the correct position\u201d and \u201cThe monkey piece is in the correct position\u201d and \u201cThe giraffe piece is in the correct position\u201d",
+      "lean": "def ZooTimePuzzleIsComplete : Prop :=\n  IsInTheCorrectPosition elephantPiece \u2227\n  IsInTheCorrectPosition tigerPiece \u2227\n  IsInTheCorrectPosition monkeyPiece \u2227\n  IsInTheCorrectPosition giraffePiece",
+      "name": "ZooTimePuzzleIsComplete",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 797,
+      "status": "reading"
+    },
+    {
+      "puzzle": "ZooTimePuzzle",
+      "source": "SE/Explore/Jigsaw/FourPieces/ZooTimePuzzle/State1111.lean",
+      "blocks": [
+        {
+          "endByte": 2363,
+          "english": "\u201cThe Zoo Time Puzzle",
+          "lean": "zooTimePuzzle",
+          "role": "subject",
+          "startByte": 2350
+        },
+        {
+          "endByte": 2349,
+          "english": "is complete\u201d",
+          "lean": "IsComplete",
+          "role": "predicate",
+          "startByte": 2339
+        },
+        {
+          "endByte": 2367,
+          "english": "exactly when",
+          "lean": "\u2194",
+          "role": "symbol",
+          "startByte": 2364
+        },
+        {
+          "endByte": 2370,
+          "english": "it is not the case that",
+          "lean": "\u00ac",
+          "role": "symbol",
+          "startByte": 2368
+        },
+        {
+          "endByte": 2391,
+          "english": "\u201cAt least one piece is out of the",
+          "lean": "AtLeastOnePieceIsOut",
+          "role": "predicate",
+          "startByte": 2371
+        },
+        {
+          "endByte": 2405,
+          "english": "Zoo Time Puzzle\u201d",
+          "lean": "zooTimePuzzle",
+          "role": "subject",
+          "startByte": 2392
+        }
+      ],
+      "english": "\u201cThe Zoo Time Puzzle is complete\u201d exactly when it is not the case that \u201cAt least one piece is out of the Zoo Time Puzzle\u201d",
+      "lean": "example : IsComplete zooTimePuzzle \u2194 \u00ac AtLeastOnePieceIsOut zooTimePuzzle := by decide",
+      "name": "@equivalence",
+      "schema": "se-leanguish-1",
+      "sourceStartByte": 2329,
+      "status": "reading"
+    }
+  ]
+}

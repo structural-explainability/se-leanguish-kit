@@ -1,0 +1,74 @@
+# ============================================================
+# SE_MANIFEST.toml (Repository Declaration)
+# ============================================================
+# validate with:
+# uvx se-manifest-schema validate-manifest --strict
+
+schema = "se-manifest-schema"
+schema_version = "0.8.0"
+schema_url = "https://raw.githubusercontent.com/structural-explainability/se-manifest-schema/main/manifest-schema.toml"
+
+# === Framework Context ===
+
+[meta]
+framework = "Structural Explainability"
+framework_url = "https://github.com/structural-explainability"
+purpose = "Declares this repository's role in the Structural Explainability ecosystem."
+
+# === Repository Identity ===
+
+[repository]
+organization = "structural-explainability"
+name = "se-leanguish-kit"
+class = "engine"
+kind = "leanguish-kit"
+status = "active"
+since = "2026"
+summary = "Shared Lean and Python tooling for generating structured English readings linked to Lean source."
+
+# === Layer Position ===
+
+[layer]
+space = "research"
+role = "engine"
+
+# === Dependency Declarations ===
+
+[depends]
+required = []
+optional = []
+
+# === Provided Artifacts ===
+
+[provides]
+artifacts = []
+
+# === Scope ===
+
+[scope]
+includes = ["reading Lean definitions", "exporting source-linked English blocks"]
+excludes = ["deciding the truth of a proposition", "interactive presentation"]
+
+# === Validation ===
+
+[validation]
+entrypoint = "uvx se-manifest-schema validate-manifest"
+strict_entrypoint = "uvx se-manifest-schema validate-manifest --strict"
+tag_entrypoint = "uvx se-manifest-schema check-version --require-tag"
+
+# === Governance ===
+
+[naming]
+pattern = "se-leanguish-kit"
+
+[governance]
+authority = "structural-explainability"
+
+# === External references ===
+
+[citation]
+cff = "CITATION.cff"
+preferred = "software"
+
+[traceability]
+identifier_map = "none"

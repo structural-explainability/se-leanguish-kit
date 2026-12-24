@@ -1,0 +1,17 @@
+name = "se-leanguish-kit"
+version = "0.1.0"
+license = "Apache-2.0"
+defaultTargets = ["SE.Leanguish", "SETest", "leanguish"]
+testDriver = "SETest"
+
+[[lean_lib]]
+name = "SE.Leanguish"
+
+[[lean_lib]]
+name = "SETest"
+roots = ["SETest.Leanguish"]
+
+[[lean_exe]]
+name = "leanguish"
+root = "Main"
+supportInterpreter = true

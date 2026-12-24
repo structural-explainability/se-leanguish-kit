@@ -1,0 +1,178 @@
+# ============================================================
+# pyproject.toml
+# ============================================================
+# Updated 2026-12-19 to follow Python packaging best practices.
+# See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# Validate:
+# uvx --with packaging validate-pyproject pyproject.toml
+
+# ============================================================
+# === BUILD SYSTEM ===
+# ============================================================
+# REQ: A build system MUST be declared for package discovery and publishing.
+# REQ: All importable code MUST live under src/.
+# WHY src/ layout: Prevents accidental imports from the repo root and ensures
+# consistent behavior across IDEs, tests, CI, and PyPI.
+
+[build-system]
+requires = ["hatch-vcs", "hatchling"]
+build-backend = "hatchling.build"
+
+# ============================================================
+# === PROJECT ===
+# ============================================================
+# Standard [project] field order:
+# 1. Identity:     name, version (or dynamic), description, readme
+# 2. Attribution:  requires-python, license, license-files, authors
+# 3. Discovery:    keywords, classifiers
+# 4. Runtime:      dependencies, optional-dependencies
+# 5. Links:        urls.*
+# 6. Entry points: scripts.*, entry-points.*
+
+[project]
+
+# === 1. PROJECT IDENTITY ===
+name = "se-leanguish-kit" # Package distribution name (lowercase and dashes).
+dynamic = ["version"]
+description = "Shared Lean and Python tooling for generating structured English readings linked to Lean source."
+readme = "README.md"
+
+# === 2. PROJECT ATTRIBUTION ===
+requires-python = ">=3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [
+    { name = "Structural Explainability", email = "se@structural-explainability.org" },
+]
+
+# === 3. PROJECT DISCOVERY ===
+keywords = [
+    "structural-explainability",
+    "se-leanguish-kit",
+    "lean4",
+    "lean",
+    "controlled-english",
+    "formal-reasoning",
+    "traceability",
+]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: Apache Software License",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+# === 4. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal and focused on essential functionality.
+dependencies = []
+
+# === 5. PROJECT LINKS ===
+[project.urls]
+Homepage = "https://github.com/structural-explainability/se-leanguish-kit"
+Repository = "https://github.com/structural-explainability/se-leanguish-kit"
+Documentation = "https://structural-explainability.github.io/se-leanguish-kit/"
+Issues = "https://github.com/structural-explainability/se-leanguish-kit/issues"
+Changelog = "https://github.com/structural-explainability/se-leanguish-kit/blob/main/CHANGELOG.md"
+
+# === 6. PROJECT ENTRY POINTS ===
+[project.scripts]
+se-leanguish-kit = "se_leanguish_kit.cli:main"
+
+# ============================================================
+# === DEPENDENCY GROUPS ===
+# ============================================================
+
+[dependency-groups]
+# WHY: Development dependencies support maintaining and validating the project
+# but are not runtime dependencies or optional features of the published package.
+dev = [
+    "pytest",     # WHY: Test framework for unit and integration tests.
+    "pytest-cov", # WHY: Test coverage reporting for quality metrics and CI gating.
+    "ruff",       # WHY: Fast linting and formatting for Python code.
+    "ty",         # WHY: Type checking for static analysis and type safety.
+]
+
+docs = [
+    # REQ.DOCS.DEPS: External packages used to generate project documentation.
+    "zensical",
+    "mkdocstrings[python]", # WHY: Auto-generate API docs from docstrings.
+]
+
+# ============================================================
+# === TOOLS ===
+# ============================================================
+
+# === TOOL: HATCH BUILD TOOL ===
+
+[tool.hatch]
+# WHY: Version is derived from git tags at build time.
+version.source = "vcs"
+
+# Used when no git tags are present. Keep in sync with CITATION.cff.
+version.fallback-version = "0.1.0" # CUSTOM: Update with tags.
+
+# WHY: Allow hatch-vcs to find the Git root from isolated build contexts.
+version.raw-options.search_parent_directories = true
+
+# WHY: Accept semantic-version tags with or without a leading v.
+version.tag-pattern = "^(?:v)?(?P<version>\\d+\\.\\d+\\.\\d+)$"
+
+# WHY: Writes computed version into src/*/_version.py at build time.
+build.hooks.vcs.version-file = "src/se_leanguish_kit/_version.py"
+
+build.targets.wheel.packages = ["src/se_leanguish_kit"]
+
+build.targets.sdist.include = [
+    "src/se_leanguish_kit",
+    "SE",
+    "Main.lean",
+    "lean-toolchain",
+    "lakefile.toml",
+    "lake-manifest.json",
+    "SETest",
+    "CHANGELOG.md",
+    "CITATION.cff",
+    "LICENSE",
+    "NOTICE",
+    "pyproject.toml",
+    "README.md",
+]
+
+# WHY: uvx runs outside the checkout. Ship the Lean reader with the Python command.
+[tool.hatch.build.targets.wheel.force-include]
+"SE" = "se_leanguish_kit/lean/SE"
+"Main.lean" = "se_leanguish_kit/lean/Main.lean"
+"lean-toolchain" = "se_leanguish_kit/lean/lean-toolchain"
+
+# === TOOL: UV ===
+
+[tool.uv]
+# WHY: Install all dependency groups defined by this repository by default.
+# This keeps the canonical setup command identical across project types while
+# allowing each repository to declare only the tooling it actually needs.
+default-groups = "all"
+
+# WHY: Allow time for newly published dependency releases to be evaluated.
+exclude-newer = "7 days"
+
+# REQ: Include in projects with Git-derived dynamic versions.
+# OBS: Omit from projects with fixed versions.
+# WHY: hatch-vcs computes the version at build time.
+#      uv reuses the editable build until a cache key changes.
+#      Rebuilding after commits or tag changes keeps installed
+#      version metadata consistent with Git history.
+# WHY: Setting cache-keys replaces uv's defaults, so explicitly
+#      include pyproject.toml to retain configuration detection.
+# OBS: Uncommitted source changes alone do not trigger a rebuild.
+# REQ: Commit before a recorded run to establish reproducibility.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { git = { commit = true, tags = true } },
+]
