@@ -105,27 +105,27 @@
         },
         {
           "endByte": 1138,
-          "english": ", the following statement is True",
+          "english": ",",
           "lean": ",",
           "role": "symbol",
           "startByte": 1137
         },
         {
           "endByte": 1171,
-          "english": "\u201cThe piece",
+          "english": "the piece",
           "lean": "piece",
           "role": "subject",
           "startByte": 1166
         },
         {
           "endByte": 1165,
-          "english": "is in the correct position\u201d",
+          "english": "is in the correct position",
           "lean": "IsInTheCorrectPosition",
           "role": "predicate",
           "startByte": 1143
         }
       ],
-      "english": "Define the custom name IsComplete (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as For all pieces in the puzzle's collection of pieces, the following statement is True \u201cThe piece is in the correct position\u201d",
+      "english": "Define the custom name IsComplete (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as For all pieces in the puzzle's collection of pieces, the piece is in the correct position",
       "lean": "def IsComplete (puzzle : Puzzle) : Prop :=\n  \u2200 piece \u2208 puzzle.pieces,\n    IsInTheCorrectPosition piece",
       "name": "IsComplete",
       "schema": "se-leanguish-1",
@@ -235,34 +235,27 @@
         },
         {
           "endByte": 1477,
-          "english": "for which the following statement is",
+          "english": "that",
           "lean": ",",
           "role": "symbol",
           "startByte": 1476
         },
         {
           "endByte": 1484,
-          "english": "not True",
+          "english": "is not",
           "lean": "\u00ac",
           "role": "symbol",
           "startByte": 1482
         },
         {
           "endByte": 1513,
-          "english": "\u201cThe piece",
-          "lean": "piece",
-          "role": "subject",
-          "startByte": 1508
-        },
-        {
-          "endByte": 1507,
-          "english": "is in the correct position\u201d",
-          "lean": "IsInTheCorrectPosition",
+          "english": "in the correct position",
+          "lean": "IsInTheCorrectPosition piece",
           "role": "predicate",
           "startByte": 1485
         }
       ],
-      "english": "Define the custom name AtLeastOnePieceIsOut (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as There exists (at least one) piece in the puzzle's collection of pieces for which the following statement is not True \u201cThe piece is in the correct position\u201d",
+      "english": "Define the custom name AtLeastOnePieceIsOut (puzzle of the type Puzzle) of the type proposition (a statement that can be True or False) as There exists (at least one) piece in the puzzle's collection of pieces that is not in the correct position",
       "lean": "def AtLeastOnePieceIsOut (puzzle : Puzzle) : Prop :=\n  \u2203 piece \u2208 puzzle.pieces,\n    \u00ac IsInTheCorrectPosition piece",
       "name": "AtLeastOnePieceIsOut",
       "schema": "se-leanguish-1",

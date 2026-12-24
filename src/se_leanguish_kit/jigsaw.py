@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 import tomllib
 
+from se_leanguish_kit.readings import words
+
 BASE = Path("SE/Explore/Jigsaw/FourPieces")
 
 
@@ -27,10 +29,21 @@ def vocabulary(puzzle: dict) -> dict[str, str]:
     return {**names, value: puzzle["name"]}
 
 
+def tables(names: dict[str, str]) -> dict[str, dict[str, str]]:
+    """Combine the approved readings with the explorer's names for the Lean reader."""
+    return {"symbols": words("symbols"), "words": words("jigsaw"), "names": names}
+
+
 def export(root: Path, state: str = "1111") -> dict:
     """Build readings from trusted sources, keeping generated modules in a temporary folder."""
     if len(state) != 4 or set(state) - {"0", "1"}:
         raise ValueError("Expected four bits")
+    if shutil.which("lean") is None:
+        raise ValueError(
+            "Lean is required to create readings, and it was not found. "
+            "Install Lean from https://lean-lang.org/install/, "
+            "open a new terminal, and run this command again."
+        )
     # === LEAN TOOLCHAIN AND SOURCE ===
     source_dir = Path(__file__).resolve().parent / "lean"
     if not source_dir.is_dir():
@@ -72,8 +85,8 @@ def export(root: Path, state: str = "1111") -> dict:
         vocab = folder / "names.json"
 
         # === EXPORT AND VERIFY SOURCE CORRESPONDENCE ===
-        def read(path: Path, name: str, words: dict) -> dict:
-            vocab.write_text(json.dumps(words), encoding="utf-8")
+        def read(path: Path, name: str, names: dict[str, str]) -> dict:
+            vocab.write_text(json.dumps(tables(names)), encoding="utf-8")
             record = json.loads(
                 lean("--run", source_dir / "Main.lean", root / path, name, vocab)
             )

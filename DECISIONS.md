@@ -52,4 +52,29 @@ An expanded expression can introduce symbols absent from the source.
 The command requires a compatible Lean toolchain.
 Unsupported readings fail explicitly.
 
+---
+
+## LGK-D-0003: Keep approved words in tables
+
+### Date recorded
+
+2026-12-24
+
+### Decision
+
+Keep the English words for Lean symbols in this repository,
+in TOML tables under `src/se_leanguish_kit/readings`.
+Lean recognizes the shape of an expression and sets the word order.
+
+### Rationale
+
+The words ship with the code that uses them.
+A reading can be reviewed or changed without editing the Lean reader.
+
+### Consequences
+
+Each entry names one symbol in one place.
+A missing reading stops the export.
+Puzzle and piece names stay in the Jigsaw repository.
+
 <!-- markdownlint-enable MD024 -->

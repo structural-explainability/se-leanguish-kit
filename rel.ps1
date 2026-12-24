@@ -4,7 +4,7 @@
 =================================
 rel.ps1 (SE LEANGUISH KIT)
 =================================
-Updated: 2026-12-19
+Updated: 2026-12-24
 
 Run the repository release-validation sequence.
 Build and validate the local Python distribution without publishing.
@@ -15,8 +15,8 @@ Pre-checks:
 
 Run with:
 
-.\sit.ps1
 .\rel.ps1
+.\sit.ps1
 #>
 
 Set-StrictMode -Version Latest
@@ -42,6 +42,19 @@ function Invoke-Step {
     Write-Host $Command
 
     & $Script
+}
+
+# ============================================================
+# === B) Lean build and tests ===
+# ============================================================
+
+# WHY: sit.ps1 skips the Lean reading tests until the Lean code is built.
+Invoke-Step "B1) Build Lean library" "lake build --wfail" {
+    lake build --wfail
+}
+
+Invoke-Step "B2) Run Lean tests" "lake test" {
+    lake test
 }
 
 # ============================================================

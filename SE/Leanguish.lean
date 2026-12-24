@@ -39,11 +39,18 @@ def symbol (s : Syntax) (token words : String) : Reading := do
   let some a := (leaves s).find? (·.isToken token) | throw s!"Missing {token}"
   block a "symbol" words
 
-def vocabulary (v : Json) (s : Syntax) : Except String String := do
-  let name := s.getId.toString
-  match v.getObjValAs? String name with
+/-- Look up approved words. A missing reading stops the export. -/
+def approved (v : Json) (table key : String) : Except String String :=
+  match v.getObjVal? table >>= (·.getObjValAs? String key) with
   | .ok words => return words
-  | _ => throw s!"No approved reading for {name}"
+  | _ => throw s!"No approved reading for {key}"
+
+def vocabulary (v : Json) (s : Syntax) : Except String String :=
+  approved v "names" s.getId.toString
+
+/-- Read a symbol with the approved words for its place in the expression. -/
+def approvedSymbol (v : Json) (s : Syntax) (token key : String) : Reading := do
+  symbol s token (← approved v "symbols" key)
 
 def finish (source : String) (blocks : Array Block) : Array Block :=
   blocks.map fun b => { b with lean := String.Pos.Raw.extract source ⟨b.startByte⟩ ⟨b.endByte⟩ }
@@ -53,59 +60,68 @@ def sentence (blocks : Array Block) : String :=
 
 namespace Jigsaw
 
+/-- Read a term. Inside "For all", `bound` is true and the predicate must use the bound piece. -/
 partial def readTerm (v : Json) (s : Syntax) (bound : Bool := false) : Reading := do
+  let sym := approvedSymbol v s
+  let word := approved v "words"
   match s with
   | `($a ↔ $b) =>
     let lhs ← readTerm v a
     let rhs ← readTerm v b
     if sentence lhs == sentence rhs then throw "Ambiguous reading of distinct sides of ↔"
-    return lhs ++ (← symbol s "↔" "exactly when") ++ rhs
+    return lhs ++ (← sym "↔" "iff") ++ rhs
   | `(¬ $a) =>
-    return (← symbol s "¬" "it is not the case that") ++ (← readTerm v a bound)
+    return (← sym "¬" "not") ++ (← readTerm v a bound)
   | `($a ∧ $b) =>
-    return (← readTerm v a bound) ++ (← symbol s "∧" "and") ++ (← readTerm v b bound)
+    return (← readTerm v a bound) ++ (← sym "∧" "and") ++ (← readTerm v b bound)
   | `(∀ $x:ident ∈ $c, $b) =>
     unless x.getId == `piece && c.raw.getId == `puzzle.pieces do throw "Unknown collection or binder"
-    return (← symbol s "∀" "For all") ++ (← block x "binder" "pieces") ++
-      (← symbol s "∈" "in") ++ (← block c "collection" "the puzzle's collection of pieces") ++
-      (← symbol s "," ", the following statement is True") ++ (← readTerm v b true)
-  | `(∃ $x:ident ∈ $c, ¬ $b) =>
+    return (← sym "∀" "forall") ++ (← block x "binder" (← word "forall_piece")) ++
+      (← sym "∈" "forall_in") ++ (← block c "collection" (← word "puzzle.pieces")) ++
+      (← sym "," "forall_comma") ++ (← readTerm v b true)
+  | `(∃ $x:ident ∈ $c, ¬ $p:ident $y:ident) =>
     unless x.getId == `piece && c.raw.getId == `puzzle.pieces do throw "Unknown collection or binder"
-
-    return (← symbol s "∃" "There exists (at least one)") ++ (← block x "binder" "piece") ++
-      (← symbol s "∈" "in") ++ (← block c "collection" "the puzzle's collection of pieces") ++
-      (← symbol s "," "for which the following statement is") ++
-      (← symbol s "¬" "not True") ++ (← readTerm v b true)
+    unless p.getId == `IsInTheCorrectPosition do throw s!"Unknown predicate {p.getId}"
+    unless y.getId == `piece do throw "Predicate must use the bound piece"
+    let some a := p.raw.getPos? | throw "Missing source start"
+    let some z := y.raw.getTailPos? | throw "Missing source end"
+    -- WHY: "that" already refers to the piece, so the predicate and its piece share one block.
+    let predicate := #[⟨"", a.byteIdx, z.byteIdx, "predicate", ← word "exists_not_predicate"⟩]
+    return (← sym "∃" "exists") ++ (← block x "binder" (← word "exists_piece")) ++
+      (← sym "∈" "exists_in") ++ (← block c "collection" (← word "puzzle.pieces")) ++
+      (← sym "," "exists_comma") ++ (← sym "¬" "exists_not") ++ predicate
   | `($p:ident $x:ident) =>
     if p.getId == `IsComplete || p.getId == `AtLeastOnePieceIsOut then
       let puzzle ← vocabulary v x
       if p.getId == `IsComplete then
-        return (← block x "subject" ("“The " ++ puzzle)) ++ (← block p "predicate" "is complete”")
-      return (← block p "predicate" "“At least one piece is out of the") ++
+        return (← block x "subject" ("“The " ++ puzzle)) ++ (← block p "predicate" ((← word "IsComplete") ++ "”"))
+      return (← block p "predicate" ("“" ++ (← word "AtLeastOnePieceIsOut"))) ++
         (← block x "subject" (puzzle ++ "”"))
     unless p.getId == `IsInTheCorrectPosition do throw s!"Unknown predicate {p.getId}"
     if bound && x.getId != `piece then throw "Predicate must use the bound piece"
-    let subject ← if bound then pure "The piece" else vocabulary v x
-    return (← block x "subject" ("“" ++ subject)) ++
-      (← block p "predicate" "is in the correct position”")
+    let subject ← if bound then word "forall_subject" else vocabulary v x
+    -- WHY: After "For all", the statement continues the sentence, so it is not quoted.
+    let (opening, closing) := if bound then ("", "") else ("“", "”")
+    return (← block x "subject" (opening ++ subject)) ++
+      (← block p "predicate" ((← word "IsInTheCorrectPosition") ++ closing))
   | `($n:ident) => block n "proposition" (← vocabulary v n)
   | _ => throw s!"Unsupported term {s.reprint}"
 
 def readDef (v : Json) (cmd : Syntax) : Reading := do
+  let sym := approvedSymbol v cmd
   let (name, inputs, body) ← match cmd with
     | `(def $n:ident ($x:ident : $t:term) : Prop := $b:term) => do
       unless x.getId == `puzzle && t.raw.getId == `Puzzle do throw "Unsupported input"
       let args := (← symbol cmd "(" "(") ++ (← block x "parameter" "puzzle") ++
-        (← symbol cmd ":" "of the type") ++ (← block t "type" "Puzzle") ++ (← symbol cmd ")" ")")
+        (← sym ":" "type") ++ (← block t "type" "Puzzle") ++ (← symbol cmd ")" ")")
       pure (n.raw, args, b.raw)
     | `(def $n:ident : Prop := $b:term) => pure (n.raw, #[], b.raw)
     | _ => throw "Expected a supported proposition definition"
   let some colon := (leaves cmd).filter (·.isToken ":") |>.back? | throw "Missing result type"
-  return (← symbol cmd "def" "Define the custom name") ++
+  return (← sym "def" "def") ++
     (← block name "name" name.getId.toString) ++ inputs ++
-    (← block colon "symbol" "of the type") ++
-    (← symbol cmd "Prop" "proposition (a statement that can be True or False)") ++
-    (← symbol cmd ":=" "as") ++ (← readTerm v body)
+    (← block colon "symbol" (← approved v "symbols" "type")) ++
+    (← sym "Prop" "prop") ++ (← sym ":=" "assign") ++ (← readTerm v body)
 
 end Jigsaw
 end SE.Leanguish

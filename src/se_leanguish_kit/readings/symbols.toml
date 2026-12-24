@@ -1,0 +1,103 @@
+# ============================================================
+# Leanguish Symbol Readings
+# se-leanguish-kit
+# ============================================================
+# The English words for Lean symbols, shared by every subject.
+#
+# REQ: Lean recognizes the shape of an expression and sets the word order.
+#      This file supplies only the words.
+# REQ: A reading is added or changed only after the author approves it.
+# REQ: Each `id` names one symbol in one place, because the same symbol
+#      can read differently in different places.
+# REQ: Reading a proposition does not establish its truth, so a reading does
+#      not say that the proposition is True or False.
+# OBS: `hook` helps a reader remember the symbol.
+
+schema = "se-leanguish-symbols-1"
+
+# === Definitions ===
+
+[[reading]]
+id = "def"
+lean = "def"
+english = "Define the custom name"
+explanation = "Gives a chosen name to an expression. It does not claim that a proposition is True."
+
+[[reading]]
+id = "type"
+lean = ":"
+english = "of the type"
+
+[[reading]]
+id = "prop"
+lean = "Prop"
+english = "proposition (a statement that can be True or False)"
+
+[[reading]]
+id = "assign"
+lean = ":="
+english = "as"
+
+# === Connectives ===
+
+[[reading]]
+id = "and"
+lean = "∧"
+english = "and"
+hook = "A caret, or the pointed top of a capital A"
+
+[[reading]]
+id = "iff"
+lean = "↔"
+english = "exactly when"
+hook = "An arrow pointing in both directions"
+
+[[reading]]
+id = "not"
+lean = "¬"
+english = "it is not the case that"
+hook = "A minus sign with one end bent down"
+
+# === For all ===
+
+[[reading]]
+id = "forall"
+lean = "∀"
+english = "For all"
+hook = "An upside-down A, for All"
+
+[[reading]]
+id = "forall_in"
+lean = "∈"
+english = "in"
+hook = "A rounded E, for Element"
+
+[[reading]]
+id = "forall_comma"
+lean = ","
+english = ","
+
+# === There exists ===
+
+[[reading]]
+id = "exists"
+lean = "∃"
+english = "There exists (at least one)"
+hook = "A backwards E, for Exists"
+
+[[reading]]
+id = "exists_in"
+lean = "∈"
+english = "in"
+hook = "A rounded E, for Element"
+
+[[reading]]
+id = "exists_comma"
+lean = ","
+english = "that"
+
+[[reading]]
+id = "exists_not"
+lean = "¬"
+english = "is not"
+hook = "A minus sign with one end bent down"

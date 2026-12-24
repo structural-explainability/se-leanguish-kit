@@ -1,0 +1,55 @@
+# ============================================================
+# Leanguish Jigsaw Readings
+# se-leanguish-kit
+# ============================================================
+# The English words for the Four-Piece Board Puzzle definitions.
+#
+# REQ: Puzzle and piece names come from the Jigsaw repository's own
+#      reference/four-pieces-puzzles.toml. They are not repeated here.
+# REQ: A reading is added or changed only after the author approves it.
+
+schema = "se-leanguish-jigsaw-words-1"
+
+# === Predicates ===
+
+[[reading]]
+id = "IsInTheCorrectPosition"
+lean = "IsInTheCorrectPosition"
+english = "is in the correct position"
+
+[[reading]]
+id = "IsComplete"
+lean = "IsComplete"
+english = "is complete"
+
+[[reading]]
+id = "AtLeastOnePieceIsOut"
+lean = "AtLeastOnePieceIsOut"
+english = "At least one piece is out of the"
+
+# === Collections and the pieces in them ===
+
+[[reading]]
+id = "puzzle.pieces"
+lean = "puzzle.pieces"
+english = "the puzzle's collection of pieces"
+
+[[reading]]
+id = "forall_piece"
+lean = "piece"
+english = "pieces"
+
+[[reading]]
+id = "exists_piece"
+lean = "piece"
+english = "piece"
+
+[[reading]]
+id = "forall_subject"
+lean = "piece"
+english = "the piece"
+
+[[reading]]
+id = "exists_not_predicate"
+lean = "IsInTheCorrectPosition piece"
+english = "in the correct position"

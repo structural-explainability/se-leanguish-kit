@@ -7,10 +7,13 @@ import tomllib
 
 import pytest
 
-from se_leanguish_kit.jigsaw import export, puzzles, vocabulary
+from se_leanguish_kit import readings
+from se_leanguish_kit.jigsaw import export, puzzles, tables, vocabulary
 
 ROOT = Path("tests/jigsaw")
 EXE = Path(".lake/build/bin") / ("leanguish.exe" if os.name == "nt" else "leanguish")
+# WHY: lake env supplies Lean's library path, so no PATH changes are needed.
+LEANGUISH = ["lake", "env", str(EXE.resolve())]
 native = pytest.mark.skipif(
     not shutil.which("lean") or not EXE.exists(), reason="Requires lake build"
 )
@@ -29,9 +32,36 @@ def test_duplicate_refused():
         vocabulary({"id": "Puzzle", "pieces": [{"id": "a", "english": "a"}] * 2})
 
 
+@pytest.mark.parametrize("name", ["symbols", "jigsaw"])
+def test_reading_tables(name):
+    entries = readings.load(name)
+    assert readings.words(name) == {e["id"]: e["english"] for e in entries}
+    assert len(readings.words(name)) == len(entries)
+
+
+@pytest.mark.parametrize(
+    ("table", "message"),
+    [
+        ('[[reading]]\nid = "a"\nlean = "a"\n', "Missing english"),
+        ('[[reading]]\nid = "a"\nlean = "a"\nenglish = "a"\n' * 2, "Duplicate"),
+    ],
+)
+def test_bad_table_refused(tmp_path, monkeypatch, table, message):
+    (tmp_path / "bad.toml").write_text(table, encoding="utf-8")
+    monkeypatch.setattr(readings, "__file__", str(tmp_path / "__init__.py"))
+    with pytest.raises(ValueError, match=message):
+        readings.load("bad")
+
+
 def test_state_refused():
     with pytest.raises(ValueError, match="four bits"):
         export(ROOT, "1112")
+
+
+def test_lean_required(monkeypatch):
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    with pytest.raises(ValueError, match="Lean is required"):
+        export(ROOT)
 
 
 @native
@@ -40,10 +70,10 @@ def test_jigsaw():
     assert len(records) == 6
     universal, existential = records[:2]
     assert universal["english"].endswith(
-        "For all pieces in the puzzle's collection of pieces, the following statement is True “The piece is in the correct position”"
+        "For all pieces in the puzzle's collection of pieces, the piece is in the correct position"
     )
     assert existential["english"].endswith(
-        "There exists (at least one) piece in the puzzle's collection of pieces for which the following statement is not True “The piece is in the correct position”"
+        "There exists (at least one) piece in the puzzle's collection of pieces that is not in the correct position"
     )
     with (ROOT / "src/se_explore_jigsaw/web/text.toml").open("rb") as source:
         parts = tomllib.load(source)["fp4"]["read_parts"]
@@ -65,6 +95,10 @@ def test_jigsaw():
         )
     for record in records:
         assert all("--" not in b["lean"] for b in record["blocks"])
+        # REQ: A reading does not claim truth. "True or False" explains Prop.
+        for b in record["blocks"]:
+            if b["lean"] != "Prop":
+                assert not {"true", "false"} & set(b["english"].lower().split())
 
 
 @native
@@ -72,6 +106,9 @@ def test_persistence(tmp_path):
     root = Path("tests/persistence")
     module = Path("SE/Persistence/Relation/Generated")
     (tmp_path / module.parent).mkdir(parents=True)
+    # WHY: Lean looks for every SE module in the first SE folder it finds,
+    #      so the reader and the Persistence module share one folder.
+    shutil.copy(".lake/build/lib/lean/SE/Leanguish.olean", tmp_path / "SE")
     subprocess.run(
         [
             "lean",
@@ -88,7 +125,7 @@ def test_persistence(tmp_path):
     path = root / "SE/Persistence/Commitment/Consistency.lean"
     record = json.loads(
         subprocess.check_output(
-            [EXE, path, "Consistent", vocab],
+            ["lean", "--run", "Main.lean", path, "Consistent", vocab],
             env={**os.environ, "LEAN_PATH": str(tmp_path)},
         )
     )
@@ -113,10 +150,25 @@ def test_persistence(tmp_path):
 )
 def test_refusals(tmp_path, body, message):
     vocab = tmp_path / "v.json"
-    vocab.write_text("{}")
+    vocab.write_text(json.dumps(tables({})), encoding="utf-8")
     source = tmp_path / "Bad.lean"
     source.write_text(f"def Test : Prop := {body}", encoding="utf-8")
     result = subprocess.run(
-        [EXE, source, "Test", vocab], check=False, capture_output=True
+        [*LEANGUISH, source, "Test", vocab], check=False, capture_output=True
     )
     assert result.returncode and not result.stdout and message in result.stderr.decode()
+
+
+@native
+def test_missing_reading_refused(tmp_path):
+    vocab = tmp_path / "v.json"
+    words = tables({})
+    del words["symbols"]["def"]
+    vocab.write_text(json.dumps(words), encoding="utf-8")
+    source = tmp_path / "Good.lean"
+    source.write_text("def Test : Prop := True", encoding="utf-8")
+    result = subprocess.run(
+        [*LEANGUISH, source, "Test", vocab], check=False, capture_output=True
+    )
+    assert result.returncode and not result.stdout
+    assert "No approved reading for def" in result.stderr.decode()

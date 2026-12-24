@@ -10,10 +10,18 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+---
+
+## [0.1.0] - 2026-12-24
+
 ### Added
 
 - Lean reader and structured English readings with source positions.
 - Python package, command-line interface, and source and wheel builds.
+- Reading tables for Lean symbols and Jigsaw predicates.
+- Readings that leave open whether a proposition is True or False.
+- Clear errors when Lean is not installed or a reading is missing.
+- Draft reading of the Persistence `Consistent` definition.
 - Jigsaw and Persistence fixtures and tests.
 
 ---
@@ -44,8 +52,7 @@ On Windows, tool updates and Markdown checks are recommended.
 ```shell
 git update-git-for-windows
 uv self update
-uvx pup-clean@latest
-uvx pup-clean@latest --delete
+
 npx markdownlint-cli2 --fix
 
 # check complexity; no output is good
@@ -63,6 +70,13 @@ uvx zizmor@latest .github/
 
 Release setup follows these checks.
 On macOS and Linux, the setup command is `bash sit.sh`.
+
+On Windows, the following command enables running the .ps1 files from the GH repo
+in the current terminal.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
 
 ```shell
 ./rel.ps1
@@ -114,6 +128,7 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/commits/main/
+[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.1.0
 
 <!-- markdownlint-enable MD024 -->
