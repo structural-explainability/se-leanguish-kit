@@ -25,6 +25,12 @@ english = "Define the custom name"
 explanation = "Gives a chosen name to an expression. It does not claim that a proposition is True."
 
 [[reading]]
+id = "abbrev"
+lean = "abbrev"
+english = "Define the custom abbreviation"
+explanation = "Gives a chosen name to an expression, as def does. Lean sees through the name to its meaning when it looks for matching facts."
+
+[[reading]]
 id = "type"
 lean = ":"
 english = "of the type"

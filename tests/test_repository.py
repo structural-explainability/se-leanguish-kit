@@ -40,6 +40,16 @@ def Trio (a b c : Person) (test : (Person → Prop) → Prop) : Prop :=
 
 def Steps (p q r : Prop) : Prop := p → q → r
 
+abbrev Short (likes : Person → Person → Prop) (a b : Person) : Prop := likes a b ∧ likes b a
+
+abbrev Pets := List Nat
+
+def Mutual (likes : Person → Person → Prop) : Prop :=
+  ∀ {a b : Person}, likes a b → likes b a
+
+def Everyone (likes : Person → Person → Prop) : Prop :=
+  ∀ (a : Person) {b : Person}, likes a b
+
 def Never : Person → Person → Prop := fun _ _ => False
 
 -- The values being related can be functions or relations.
@@ -194,6 +204,9 @@ MEANINGS = {
     "Trio": "(“a is not equal to b” and “b is not equal to c”) or "
     "“test holds for (Eq a)”",
     "Steps": "“p” implies [“q” implies “r”]",
+    "Short": "“likes holds for a and b” and “likes holds for b and a”",
+    "Mutual": "for all a and b of the type Person, “likes holds for a and b” implies "
+    "“likes holds for b and a”",
     "Never": "the function that ignores both inputs and returns False",
     "Functions": "“Matches holds for f and g”",
     "Relations": "“Within holds for r and s”",
@@ -236,7 +249,9 @@ REASONS = {
     "Unnamed": "has no name",
     "Unclear": "Different connectives are joined without parentheses",
     "Dotted": "No approved reading",
+    "Everyone": "No approved reading for this quantifier",
     "age": "does not give a proposition",
+    "Pets": "does not state its type",
     "Missing": "did not declare",
 }
 # Lean says which of these are definitions, because the table does not.
@@ -313,7 +328,8 @@ def test_general_readings(town, exported):
         assert applied.split()[0] == name
         space, _, last = name.rpartition(".")
         note = f" ({last} is a name within the {space} namespace)" if space else ""
-        assert part(record, "name") == [f"Define the custom name {name}{note}."]
+        noun = "abbreviation" if record["lean"].startswith("abbrev") else "name"
+        assert part(record, "name") == [f"Define the custom {noun} {name}{note}."]
         assert record["english"] == " ".join(p["english"] for p in record["parts"])
         for block in (b for p in record["parts"] for b in p["blocks"]):
             original = source[block["startByte"] : block["endByte"]].decode()
@@ -458,6 +474,14 @@ def test_reading_is_whole_without_explanations(exported):
     assert " ".join(kept).endswith(
         "“Home.near holds for home, home.owner and home.owner”"
     )
+
+
+@native
+def test_abbrev_has_its_own_words(exported):
+    readings = {r["name"].removeprefix("Town."): r for r in exported["readings"]}
+    first = readings["Short"]["parts"][0]
+    assert first["english"] == "Define the custom abbreviation Short."
+    assert first["blocks"][0]["lean"] == "abbrev"
 
 
 @native

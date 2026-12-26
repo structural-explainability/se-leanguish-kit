@@ -653,6 +653,18 @@ def binders (v : Json) (facts : Facts) (names typed : Array Syntax) : Reading :=
   | #[colon, type] => return result ++ (← typeOf v facts colon type "type")
   | _ => throw "Unsupported binder type"
 
+/--
+The names after `∀`. Braces, as in `∀ {a b : A}`, mark implicit names,
+so they have a place but no words.
+-/
+def quantified (v : Json) (facts : Facts) (names typed : Array Syntax) : Reading := do
+  let #[group] := names | binders v facts names typed
+  unless group.isOfKind ``Parser.Term.implicitBinder && !group[2].isNone do
+    return ← binders v facts names typed
+  return (← block group[0] "implicit" "") ++
+    (← binders v facts group[1].getArgs group[2].getArgs) ++
+    (← block group[3] "implicit" "")
+
 /-- Square brackets are grouping that Leanguish adds, so they match no Lean source. -/
 def bracketed (blocks : Array Block) : Array Block :=
   let mark := fun (p : Nat) (text : String) => (⟨"", p, p, "grouping", text⟩ : Block)
@@ -676,7 +688,7 @@ partial def proposition (v : Json) (facts : Facts) (s : Syntax) (quote : Bool :=
     return (← proposition v facts s[0]) ++ mark ++ (if nested then bracketed right else right)
   if s.isOfKind ``Parser.Term.forall then
     return (← block s[0] "symbol" (← inside v "forall")) ++
-      (← binders v facts s[1].getArgs (s[2].getArgs.flatMap (·.getArgs))) ++
+      (← quantified v facts s[1].getArgs (s[2].getArgs.flatMap (·.getArgs))) ++
       (← block s[3] "symbol" (← words v "forall_comma")) ++ (← proposition v facts s[4] false)
   if s.isOfKind `«term∃_,_» then
     let names := s[1][0]
@@ -754,10 +766,15 @@ def function (v : Json) (facts : Facts) (s : Syntax) (count : Nat) : Reading := 
     (← block f[2] "symbol" (← words v "fun_arrow")) ++
     (← proposition v facts f[3] (quote := !f[3].isIdent))
 
-/-- Read a `def` that names a proposition, a predicate, or a relation. -/
+/--
+Read a `def` or an `abbrev` that names a proposition, a predicate, or a relation.
+Both have the same parts. Lean sees through an `abbrev` to its meaning more readily.
+-/
 def definition (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array Part) := do
   let d := cmd[1]
-  unless d.isOfKind ``Parser.Command.definition do throw "Only `def` is supported"
+  let word ← if d.isOfKind ``Parser.Command.definition then pure "def"
+    else if d.isOfKind ``Parser.Command.abbrev then pure "abbrev"
+    else throw "Only `def` and `abbrev` are supported"
   unless d[3].isOfKind ``Parser.Command.declValSimple do throw "No approved reading for `where`"
   if facts.unnamed then throw "A parameter of the definition has no name"
   let some spec := d[2][1].getArgs[0]? | throw "The definition does not state its type"
@@ -767,7 +784,7 @@ def definition (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array 
   let declared ← match facts.dots[positionOf d[1]]? with
     | some dot => pure #[added (endOf d[1][0]) "explanation" (← dot.text v)]
     | none => pure #[]
-  let mut parts := #[⟨"name", (← block d[0] "symbol" (← words v "def")) ++
+  let mut parts := #[⟨"name", (← block d[0] "symbol" (← words v word)) ++
     (← block d[1] "name" (verbatim d[1])) ++
     declared⟩]
   for i in params do parts := parts.push ⟨"parameter", ← input v facts i⟩

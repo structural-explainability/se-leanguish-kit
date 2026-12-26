@@ -10,6 +10,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Readings of `abbrev` when it names a proposition, a predicate, or a relation.
+- Readings of `∀` with one group of implicit names, as in `∀ {a b : A}`.
+
 ---
 
 ## [0.8.0] - 2026-12-26
