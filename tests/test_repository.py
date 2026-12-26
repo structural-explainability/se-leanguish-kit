@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 
 import pytest
 
@@ -11,7 +12,9 @@ from se_leanguish_kit.repository import definitions, export, fill
 
 native = pytest.mark.skipif(not shutil.which("lake"), reason="Requires Lean")
 
-LEAN = """namespace Town
+LEAN = """universe u
+
+namespace Town
 
 variable {Person Pet : Type}
 
@@ -91,6 +94,11 @@ def Home.Shares (home : Home A) (likes : A → A → Prop) (a b : A) : Prop :=
 def Home.Crowded (limit : Nat) (home : Home A) (a : A) : Prop :=
   home.near a a ∧ home.size = limit
 
+def Home.Guest (_home : Home A) : Type := A
+
+structure Sized (S : Type u) where
+  base : S
+
 inductive Home.Quiet (home : Home A) : Prop where
   | one : home.size = 1 → home.Quiet
 
@@ -112,6 +120,24 @@ def Inner (home : Home Person) (likes : Person → Person → Prop) : Prop :=
 
 def NotDefined (home : Home Person) : Prop := home.Quiet
 
+-- An implicit parameter can come between explicit ones, and it is not written in a use.
+def Between (r : Person → Person → Prop) {a b : Person} (c : Person) : Prop := r a c ∧ r c b
+
+def Reach {T : Type} (r : T → T → Prop) (a : T) : Prop := Near r a a
+
+def Sorted {S : Type u} {below : S → S → Prop} (a b : S) : Prop := below a b
+
+def Settled {home : Home Person} (a : home.Guest) : Prop := home.near a home.owner
+
+def Based {S : Type u} (item : Sized.{u} S) : Prop := item.base = item.base
+
+def Strict ⦃a : Person⦄ (b : Person) : Prop := a = b
+
+section
+variable {place : Home Nat}
+def Around (n : Nat) : Prop := place.near n place.owner
+end
+
 def TwoDots (street : Street) : Prop := street.home.size = 1
 
 section
@@ -124,6 +150,8 @@ def Unclear (p q r : Prop) : Prop := p ∧ q ∨ r
 def Dotted (pair : Person × Person) : Prop := pair.fst = pair.snd
 
 def age : Nat := 4
+
+theorem same (a : Person) : a = a := rfl
 
 end Town
 """
@@ -154,6 +182,7 @@ predicate = "reference/predicates.toml"
 RELATION = "of the type binary relation on Person"
 NEAR = "(near is a field of home, which is of the type Home)"
 SHARES = "(Shares is a definition applied to home, which is of the type Home)"
+GUEST = "(Guest is a definition applied to home, which is of the type Home)"
 MEANINGS = {
     "Fair": "for all a and b, “likes holds for a and b” implies "
     "it is not the case that “Linked likes holds for b and a”",
@@ -185,12 +214,24 @@ MEANINGS = {
     "FullName": "“Home.near (near is a name within the Home namespace) holds for "
     "home, home.owner (owner is a field of home, which is of the type Home) "
     "and home.owner”",
+    "Between": "“r holds for a and c” and “r holds for c and b”",
+    "Reach": "“Near r holds for a and a”",
+    "Sorted": "“below holds for a and b”",
+    "Settled": "“home.near (near is a field of home, which is of the type Home) "
+    "holds for a and home.owner "
+    "(owner is a field of home, which is of the type Home)”",
+    "Based": "“item.base (base is a field of item, which is of the type Sized) "
+    "is equal to item.base”",
+    "Around": "“place.near (near is a field of place, which is of the type Home) "
+    "holds for n and place.owner "
+    "(owner is a field of place, which is of the type Home)”",
     "Inner": f"“Linked home.near {NEAR} holds for home.owner "
     "(owner is a field of home, which is of the type Home) and home.owner” and "
     f"“Within holds for (home.Shares {SHARES} likes) and likes”",
 }
 REASONS = {
     "NotDefined": "not a field or a definition",
+    "Strict": "No approved reading for the input",
     "TwoDots": "more than one dot",
     "Unnamed": "has no name",
     "Unclear": "Different connectives are joined without parentheses",
@@ -198,6 +239,9 @@ REASONS = {
     "age": "does not give a proposition",
     "Missing": "did not declare",
 }
+# Lean says which of these are definitions, because the table does not.
+UNMARKED = ["Reach", "TwoDots"]
+NOT_DEFINITIONS = ["same", "Building.size", "Home", "Linked"]
 
 
 @pytest.fixture(scope="module")
@@ -205,13 +249,15 @@ def town(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Create a repository that shares no names with the SE theories."""
     folder = tmp_path_factory.mktemp("town")
     names = [*MEANINGS, *REASONS]
+    unmarked = [*UNMARKED, *NOT_DEFINITIONS]
     entries = "\n".join(
-        f'[predicate."{n}"]\nlean_symbol = "Town.{n}"\nlean_kind = "def"\n'
-        f'source_module = "Town"\ndescription = "About {n}."\n'
-        for n in names
+        f'[predicate."{n}"]\nlean_symbol = "Town.{n}"\n'
+        + ("" if n in unmarked else 'lean_kind = "def"\n')
+        + f'source_module = "Town"\ndescription = "About {n}."\n'
+        for n in [*names, *NOT_DEFINITIONS]
     )
     skipped = (
-        '[predicate.Linked]\nlean_symbol = "Town.Linked"\nlean_kind = "inductive"\n'
+        '[predicate.LinkedMarked]\nlean_symbol = "Town.Linked"\nlean_kind = "inductive"\n'
         'source_module = "Town"\n'
     )
     files = {
@@ -236,7 +282,10 @@ def exported(town: Path) -> dict:
 
 def test_definitions_come_from_the_reference_tables(town):
     listed = definitions(town)
-    assert [e["name"] for e in listed] == [f"Town.{n}" for n in (*MEANINGS, *REASONS)]
+    names = [*MEANINGS, *REASONS, *NOT_DEFINITIONS]
+    assert [e["name"] for e in listed] == [f"Town.{n}" for n in names]
+    unmarked = [e["name"] for e in listed if not e["kind"]]
+    assert set(unmarked) == {f"Town.{n}" for n in (*UNMARKED, *NOT_DEFINITIONS)}
     assert listed[0]["source"] == "Town.lean"
     assert listed[0]["description"] == "About Fair."
 
@@ -283,6 +332,87 @@ def test_general_readings(town, exported):
     assert readings["Fair"]["implicit"] == ["Person is of the type Type."]
     assert readings["Cares"]["workedOut"] == ["pet is of the type Pet."]
     assert readings["Never"]["workedOut"] == []
+
+
+@native
+def test_implicit_parameters_are_read_where_they_are_written(exported):
+    readings = {r["name"].removeprefix("Town."): r for r in exported["readings"]}
+    assert part(readings["Between"], "parameter") == [
+        f"r is {RELATION}.",
+        "Each of a and b is of the type Person.",
+        "c is of the type Person.",
+    ]
+    assert part(readings["Between"], "result type") == [
+        "Between r c is of the type Prop."
+    ]
+    assert readings["Between"]["implicit"] == ["Person is of the type Type."]
+    marks = [
+        (b["lean"], b["role"])
+        for p in readings["Between"]["parts"]
+        for b in p["blocks"]
+        if b["lean"] in ("(", ")", "{", "}")
+    ]
+    assert marks == [
+        *[("(", "explicit"), (")", "explicit")],
+        *[("{", "implicit"), ("}", "implicit")],
+        *[("(", "explicit"), (")", "explicit")],
+    ]
+    assert part(readings["Sorted"], "parameter") == [
+        "S is of the type Type u.",
+        "below is of the type binary relation on S.",
+        "Each of a and b is of the type S.",
+    ]
+    assert part(readings["Settled"], "parameter") == [
+        "home is of the type Home Person.",
+        f"a is of the type home.Guest {GUEST}.",
+    ]
+    assert part(readings["Based"], "parameter") == [
+        "S is of the type Type u.",
+        "item is of the type Sized.{u} S.",
+    ]
+    # An implicit parameter around the definition keeps its place in the list.
+    assert readings["Around"]["implicit"] == ["place is of the type Home Nat."]
+    assert ("type", "T : Type") in [
+        (v["id"], v["lean"]) for v in exported["vocabulary"]
+    ]
+
+
+@native
+def test_modules_can_share_a_first_name_with_a_dependency(tmp_path):
+    """Two packages each have a `Shared` folder, as the SE theories do."""
+    library = '[[lean_lib]]\nname = "{0}"\nroots = ["Shared.{0}"]\n'
+    require = '[[require]]\nname = "base"\npath = "../base"\n'
+    table = (
+        '[predicate.Pair]\nlean_symbol = "Shared.Pair"\nsource_module = "Shared.Use"\n'
+    )
+    files = {
+        "base/lakefile.toml": 'name = "base"\n' + library.format("Base"),
+        "base/Shared/Base.lean": "def Shared.Base (n : Nat) : Prop := n = 1\n",
+        "use/lakefile.toml": 'name = "use"\n'
+        + require
+        + library.format("Local")
+        + library.format("Use"),
+        "use/Shared/Local.lean": "def Shared.Local (n : Nat) : Prop := n = 2\n",
+        "use/Shared/Use.lean": "import Shared.Base\nimport Shared.Local\n"
+        "def Shared.Pair (n : Nat) : Prop := Base n ∨ Local n\n",
+        "use/SE_MANIFEST.toml": "",
+        "use/reference/theory-reference.toml": CONFIG.replace("Town", "Shared"),
+        "use/reference/predicates.toml": table,
+    }
+    toolchain = Path("lean-toolchain").read_text(encoding="utf-8")
+    files |= {f"{n}/lean-toolchain": toolchain for n in ("base", "use")}
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        # REQ: Write UTF-8 with LF line endings on every platform.
+        (tmp_path / name).write_text(text, encoding="utf-8", newline="\n")
+
+    with pytest.raises(ValueError, match="Run `lake build` in the repository first"):
+        export(tmp_path / "use")
+    subprocess.run(["lake", "build", "Use"], cwd=tmp_path / "use", check=True)
+    [reading] = export(tmp_path / "use")["readings"]
+    assert reading["english"].endswith(
+        "is defined as “Base holds for n” or “Local holds for n”."
+    )
 
 
 @native

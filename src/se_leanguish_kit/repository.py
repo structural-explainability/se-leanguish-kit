@@ -29,7 +29,10 @@ WORKERS = 4
 
 
 def definitions(root: Path) -> list[dict[str, str]]:
-    """List the public definitions, using the tables that the reference kit loads."""
+    """List the public definitions, using the tables that the reference kit loads.
+
+    A table that does not give `lean_kind` has an empty `kind`, and Lean supplies it.
+    """
     with (root / CONFIG).open("rb") as source:
         config = TheoryReferenceConfig.from_toml(tomllib.load(source))
     registry = build_registry_from_config(root, config)
@@ -38,11 +41,13 @@ def definitions(root: Path) -> list[dict[str, str]]:
             "name": entry["lean_symbol"],
             "source": lean_module_to_relative_path(entry["source_module"]).as_posix(),
             "description": entry.get("description", ""),
+            "kind": entry.get("lean_kind", ""),
         }
         for artifact in registry.artifacts
         for section in artifact.data
         for entry in section_entries(artifact.data, section).values()
         if entry.get("lean_kind") == "def"
+        or ("lean_kind" not in entry and {"lean_symbol", "source_module"} <= set(entry))
     ]
 
 
@@ -53,7 +58,8 @@ def run(command: Sequence[str | Path], folder: Path, env: dict[str, str]) -> str
     )
     if result.returncode:
         message = (result.stderr + result.stdout).decode(errors="replace").strip()
-        if "object file" in message:
+        # WHY: Lean reports a missing file, and Lake reports a file that is not current.
+        if "object file" in message or "needs to be rebuilt" in message:
             message = f"Run `lake build` in the repository first. {message}"
         raise ValueError(f"{command[0]} failed ({result.returncode}). {message}")
     return result.stdout.decode()
@@ -119,12 +125,29 @@ def export(root: Path) -> dict[str, Any]:
             names.write_text(
                 json.dumps([e["name"] for e in listed]), encoding="utf-8", newline="\n"
             )
-            arguments = ["--definitions", root / path, names.name, "words.json"]
+            # WHY: Lake knows which package has each imported module.
+            #      Lean alone looks in only one folder for modules that share a first name.
+            setup = folder / f"setup{index}.json"
+            # REQ: Write UTF-8 with LF line endings on every platform.
+            setup.write_text(
+                run(["lake", "--no-build", "setup-file", path], root, dict(os.environ)),
+                encoding="utf-8",
+                newline="\n",
+            )
+            arguments = [root / path, names.name, "words.json", setup.name]
             records = json.loads(
-                run(["lean", "--run", "Main.lean", *arguments], folder, env)
+                run(
+                    ["lean", "--run", "Main.lean", "--definitions", *arguments],
+                    folder,
+                    env,
+                )
             )
             check_source(root / path, records)
-            return [e | r for e, r in zip(listed, records, strict=True)]
+            return [
+                kept
+                for e, r in zip(listed, records, strict=True)
+                if (kept := checked(e, r))
+            ]
 
         paths = list(dict.fromkeys(e["source"] for e in entries))
         with ThreadPoolExecutor(WORKERS) as pool:
@@ -136,6 +159,17 @@ def export(root: Path) -> dict[str, Any]:
         "readings": [r for r in records if r["status"] == "reading"],
         "unread": [r for r in records if r["status"] == "unread"],
     }
+
+
+def checked(entry: dict[str, str], record: dict[str, Any]) -> dict[str, Any] | None:
+    """Join a table entry and its reading. Skip a name that is not a definition."""
+    kind = entry["kind"]
+    if record["status"] == "other":
+        if not kind:
+            return None
+        reason = f"The table gives `{kind}`, and Lean does not"
+        record = record | {"status": "unread", "reason": reason}
+    return {k: v for k, v in entry.items() if k != "kind"} | record
 
 
 def vocabulary(records: list[dict[str, Any]]) -> list[dict[str, str]]:

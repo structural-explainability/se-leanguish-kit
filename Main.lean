@@ -22,17 +22,20 @@ def readJigsaw (v : Json) (source : String) (state : Elab.Frontend.State) (targe
     ("status", "reading"), ("english", sentence blocks), ("blocks", toJson blocks)]
 
 unsafe def main (args : List String) : IO Unit := do
-  let (all, path, target, vocab) ← match args with
-    | ["--definitions", path, names, vocab] => pure (true, path, names, vocab)
-    | [path, target, vocab] => pure (false, path, target, vocab)
+  let (setup, path, target, vocab) ← match args with
+    | ["--definitions", path, names, vocab, setup] => pure (some setup, path, names, vocab)
+    | [path, target, vocab] => pure (none, path, target, vocab)
     | _ => throw (IO.userError
-      "Usage: leanguish FILE NAME VOCAB.json, or leanguish --definitions FILE NAMES.json VOCAB.json")
+      "Usage: leanguish FILE NAME VOCAB.json, or leanguish --definitions FILE NAMES.json VOCAB.json SETUP.json")
   initSearchPath (← findSysroot)
   Lean.enableInitializersExecution
   let v ← IO.ofExcept (Json.parse (← IO.FS.readFile vocab))
   let source ← IO.FS.readFile path
-  let state ← loadSource path source
-  if all then
+  let arts ← match setup with
+    | some file => pure (← ModuleSetup.load file).importArts
+    | none => pure {}
+  let state ← loadSource path source arts
+  if setup.isSome then
     let names ← IO.ofExcept (Json.parse (← IO.FS.readFile target) >>= fromJson? (α := Array String))
     IO.println (toJson (← General.readAll v source state names)).compress
   else

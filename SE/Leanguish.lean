@@ -4,11 +4,17 @@ open Lean Elab
 
 namespace SE.Leanguish
 
-/-- Elaborate trusted Lean source and retain its unexpanded command syntax. -/
-def loadSource (path source : String) : IO Frontend.State := do
+/--
+Elaborate trusted Lean source and retain its unexpanded command syntax.
+`arts` has the compiled files that Lake found for each imported module.
+-/
+def loadSource (path source : String) (arts : NameMap ImportArtifacts := {}) :
+    IO Frontend.State := do
   let ctx := Parser.mkInputContext source path
   let (header, parser, messages) ← Parser.parseHeader ctx
-  let (env, messages) ← processHeader header {} messages ctx
+  let header : HeaderSyntax := header
+  let (env, messages) ← processHeaderCore header.startPos header.imports header.isModule
+    {} messages ctx (headerStx? := header) (arts := arts)
   let result ← IO.processCommands ctx parser (Command.mkState env messages {})
   if result.commandState.messages.hasErrors then
     for m in result.commandState.messages.toList do
@@ -265,7 +271,7 @@ structure Facts where
   leading : Std.HashMap Nat Nat := {}
   /-- The type of a name that is introduced at a position. -/
   binders : Std.HashMap Nat Ty := {}
-  /-- Implicit parameters, including those declared around the definition. -/
+  /-- Implicit parameters that are declared around the definition. -/
   implicit : Array (String × Ty) := #[]
   /-- Whether a parameter in square brackets has no name to show. -/
   unnamed : Bool := false
@@ -287,7 +293,10 @@ partial def checkValue (facts : Facts) (s : Syntax) : Except String Unit := do
     if isDotted s && !facts.dots.contains (positionOf s) then
       let reason := facts.problems.getD (positionOf s) "Lean did not record what it means"
       throw s!"No approved reading for the dot in {s.getId}: {reason}"
-  else if s.isOfKind ``Parser.Term.hole || s.isOfKind `num then return
+  else if [``Parser.Term.hole, `num, ``Parser.Term.type, ``Parser.Term.sort].any (s.isOfKind ·) then
+    return
+  -- WHY: Universe levels, as in `A.{u}`, are shown as written.
+  else if s.isOfKind ``Parser.Term.explicitUniv then checkValue facts s[0]
   else if s.isOfKind ``Parser.Term.app then
     checkValue facts s[0]
     s[1].getArgs.forM (checkValue facts)
@@ -540,6 +549,8 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
   -- The value before each dot, and the whole term that begins with the name.
   let mut before : Std.HashMap Nat TermInfo := {}
   let mut whole : Std.HashMap Nat (ContextInfo × TermInfo) := {}
+  -- The namespaces that are open, so that Lean shows names as the author can write them.
+  let mut names : Name × List OpenDecl := (.anonymous, [])
   for tree in state.commandState.infoState.trees do
     let found := tree.foldInfo (init := #[]) fun ctx info found => match info with
       | .ofTermInfo t =>
@@ -548,6 +559,7 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
         if named && start ≤ p && p < stop then found.push (ctx, t) else found
       | _ => found
     for (ctx, t) in found do
+      names := (ctx.currNamespace, ctx.openDecls)
       let p := positionOf t.stx
       if let some s := dotNames.find? (positionOf · == p) then
         if !t.isBinder && t.stx.isIdent && endOf t.stx < endOf s then before := before.insert p t
@@ -595,7 +607,8 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
     | .ok dot => facts := { facts with dots := facts.dots.insert (positionOf declared) dot }
     | .error _ => pure ()
   let some info := state.commandState.env.find? name | return facts
-  let context : Core.Context := { fileName := "", fileMap := default }
+  let context : Core.Context := {
+    fileName := "", fileMap := default, currNamespace := names.1, openDecls := names.2 }
   let (implicit, unnamed) ← Prod.fst <$> Meta.MetaM.toIO (do
     Meta.forallTelescope info.type fun params _ => do
       let mut result := #[]
@@ -606,6 +619,10 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
           if d.userName.hasMacroScopes then unnamed := true
           else result := result.push (d.userName.toString, ← Ty.ofExpr d.type)
       return (result, unnamed)) context { env := state.commandState.env }
+  -- WHY: The implicit parameters of the definition itself come last, and have their own sentences.
+  let own := (cmd[1][2][0].getArgs.filter (·.isOfKind ``Parser.Term.implicitBinder)).flatMap
+    (·[1].getArgs)
+  let implicit := implicit.extract 0 (implicit.size - own.size)
   return { facts with implicit, unnamed, explicit := namedInputs info.type }
 
 /-- A predicate or relation applied to values: `D x y` reads "D holds for x and y". -/
@@ -701,13 +718,18 @@ def subjectText (v : Json) (names : Array String) : Except String String := do
   let start := ", ".intercalate (names.pop.toList)
   return s!"{← words v "each"} {start} and {names.back?.getD ""}"
 
-/-- Parentheses mark an explicit parameter, so they have a place but no words. -/
+/--
+Parentheses mark an explicit parameter and braces mark an implicit parameter,
+so they have a place but no words.
+-/
 def input (v : Json) (facts : Facts) (s : Syntax) : Reading := do
-  unless s.isOfKind ``Parser.Term.explicitBinder && s[3].isNone do
+  let explicit := s.isOfKind ``Parser.Term.explicitBinder && s[3].isNone
+  unless explicit || s.isOfKind ``Parser.Term.implicitBinder do
     throw s!"No approved reading for the input {verbatim s}"
+  let mark := if explicit then "explicit" else "implicit"
   let #[colon, type] := s[2].getArgs | throw s!"The input {verbatim s} has no type"
-  return (← block s[0] "explicit" "") ++ (← subject v s[1].getArgs "parameter") ++
-    (← typeOf v facts colon type "type_sentence") ++ (← block s[4] "explicit" "")
+  return (← block s[0] mark "") ++ (← subject v s[1].getArgs "parameter") ++
+    (← typeOf v facts colon type "type_sentence") ++ (← block s[s.getNumArgs - 1] mark "")
 
 /-- Read `fun`, saying which inputs it takes or that it ignores them. -/
 def function (v : Json) (facts : Facts) (s : Syntax) (count : Nat) : Reading := do
@@ -749,7 +771,7 @@ def definition (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array 
     (← block d[1] "name" (verbatim d[1])) ++
     declared⟩]
   for i in params do parts := parts.push ⟨"parameter", ← input v facts i⟩
-  let names := params.flatMap (·[1].getArgs)
+  let names := (params.filter (·.isOfKind ``Parser.Term.explicitBinder)).flatMap (·[1].getArgs)
   unless names.size == facts.explicit do
     throw "An explicit parameter is declared outside the definition"
   let applied ← block d[1] "applied" (" ".intercalate ((#[d[1]] ++ names).toList.map verbatim))
@@ -803,11 +825,18 @@ partial def Ty.terms (t : Ty) : Array Json :=
 
 /-- The types written after the colons of a definition. -/
 partial def written (s : Syntax) : Array Syntax :=
-  let here := if s.isOfKind ``Parser.Term.explicitBinder then #[s[2][1]]
+  let here := if s.isOfKind ``Parser.Term.explicitBinder ||
+      s.isOfKind ``Parser.Term.implicitBinder then #[s[2][1]]
     else if s.isOfKind ``Parser.Term.typeSpec then #[s[1]]
     else if s.isOfKind ``Lean.unbracketedExplicitBinders && !s[1].isNone then #[s[1][1]]
     else #[]
   here ++ s.getArgs.flatMap written
+
+/-- The implicit parameters in a definition that are written with the type `Type`. -/
+def writtenTypes (cmd : Syntax) : Array String :=
+  (cmd[1][2][0].getArgs.filter fun p =>
+    p.isOfKind ``Parser.Term.implicitBinder && Ty.ofSyntax p[2][1] == .plain "Type").flatMap
+    (·[1].getArgs.map verbatim)
 
 def terms (facts : Facts) (cmd : Syntax) (parts : Array Part) (types : Array (String × Ty)) :
     Array Json :=
@@ -819,8 +848,9 @@ def terms (facts : Facts) (cmd : Syntax) (parts : Array Part) (types : Array (St
   ((written cmd).flatMap (Ty.terms ∘ Ty.ofSyntax)) ++ types.flatMap (·.2.terms) ++
     sizes.map (fun a => term "fin" (verbatim a[1])) ++
     (facts.implicit.filter (·.2 == .plain "Type")).map (fun (name, _) => term "type" name) ++
-    (if facts.implicit.isEmpty then #[] else #[term "implicit"]) ++
-    (if has "parameter" then #[term "explicit"] else #[]) ++
+    (writtenTypes cmd).map (fun name => term "type" name) ++
+    (if facts.implicit.isEmpty && !has "implicit" then #[] else #[term "implicit"]) ++
+    (if has "explicit" then #[term "explicit"] else #[]) ++
     (if has "relation" then #[term "holds"] else #[]) ++
     (if inDefinition.any fun b => b.role != "explanation" && b.english.contains '(' then
       #[term "parentheses"] else #[]) ++
@@ -857,6 +887,11 @@ def readAll (v : Json) (source : String) (state : Frontend.State) (names : Array
   names.mapM fun (name : String) => do
     let unread := fun (lean reason : String) =>
       Json.mkObj [("name", name), ("status", "unread"), ("lean", lean), ("reason", reason)]
+    -- WHY: A table does not always say which names are definitions, so Lean does.
+    let env := state.commandState.env
+    if let some info := env.find? name.toName then
+      unless info matches .defnInfo _ && !env.isProjectionFn name.toName do
+        return Json.mkObj [("name", name), ("status", "other"), ("lean", "")]
     let some cmd := find? state source.toFileMap name.toName
       | return unread "" "Lean did not declare this name in the file"
     let start := (cmd[1].getPos?.getD 0)

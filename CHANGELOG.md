@@ -10,6 +10,22 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Readings of implicit parameters that a definition declares.
+- Readings of types that name a universe level, as in `Type u` and `A.{u}`.
+
+### Changed
+
+- Show the types of surrounding implicit parameters with the names
+  that are open in the Lean source.
+
+### Fixed
+
+- Read repositories that share a first module name, such as `SE`, with a dependency.
+- Find definitions in reference tables that do not give `lean_kind`.
+- Ask for `lake build` when Lake reports that a compiled file is not current.
+
 ---
 
 ## [0.7.0] - 2026-12-26

@@ -10,6 +10,10 @@ checks the byte ranges, and assembles the JSON bundle.
 `se-theory-reference-kit` loads the tables in the `reference` folder.
 They list each public Lean name, its source module, and a description.
 The kit reads the entries whose `lean_kind` is `def`.
+If an entry does not give `lean_kind`, Lean determines whether the name is a definition.
+
+Lake identifies the package that has each imported module.
+The modules of a repository and its dependencies can share a first name, such as `SE`.
 
 Jigsaw has no `reference/theory-reference.toml`,
 so its definitions have their own command path.
@@ -19,8 +23,12 @@ so its definitions have their own command path.
 The rules for repositories use the shape of the Lean and the names in it.
 They contain no names or meanings from a particular theory.
 
-- A reading has a sentence for the name, each group of explicit parameters,
+- A reading has a sentence for the name, each group of parameters,
   the result type, and the definition.
+- A definition's implicit parameters are read in the order that they are written,
+  as in `{α : Type u}`.
+  They do not appear in the applied name, because a use normally omits them.
+- Implicit parameters declared around the definition are listed separately.
 - Names, numbers, and functions applied to them appear as written.
 - Quotation marks show where a joined statement or a function type begins and ends.
 - Different connectives without parentheses are not read,
