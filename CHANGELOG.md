@@ -10,6 +10,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+---
+
+## [0.8.0] - 2026-12-26
+
 ### Added
 
 - Readings of implicit parameters that a definition declares.
@@ -168,7 +172,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.8.0
 [0.7.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.7.0
 [0.6.1]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.6.1
 
