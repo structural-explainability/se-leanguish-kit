@@ -77,4 +77,31 @@ Each entry names one symbol in one place.
 A missing reading stops the export.
 Puzzle and piece names stay in the Jigsaw repository.
 
+---
+
+## LGK-D-0004: Separate grouping from explanation
+
+### Date recorded
+
+2026-12-26
+
+### Decision
+
+Use parentheses to preserve grouping in the original Lean.
+Use square brackets to add logical grouping for readability.
+Use explanatory parentheticals, such as “(at least one)”, to explain a reading.
+Give each convention its own role in the exported blocks.
+
+### Rationale
+
+Explanatory parentheticals help beginning readers
+break up and understand long sentences.
+A reader or a program can tell what the author wrote from what Leanguish added.
+
+### Consequences
+
+Explanatory parentheticals are included.
+A future enhancement can add a compact mode that omits them.
+Learning mode, which includes them, is the default.
+
 <!-- markdownlint-enable MD024 -->

@@ -58,9 +58,12 @@ Whether it is True is a separate question.
 
 ## Command-line usage
 
-From the root folder of the [Puzzle Explorer](https://github.com/structural-explainability/se-explore-jigsaw), run the following commands.
+From the root folder of a Lean project that has reference tables,
+such as [Persistence Theory](https://github.com/structural-explainability/se-theory-persistence),
+run the following commands.
 
 ```shell
+lake build
 uvx se-leanguish-kit@latest --help
 uvx se-leanguish-kit@latest --version
 uvx se-leanguish-kit@latest .
@@ -70,13 +73,15 @@ The last command writes the readings as JSON.
 Lean can run code in the files it reads,
 so use only in trusted projects.
 
+It also reads the puzzle definitions in the
+[Puzzle Explorer](https://github.com/structural-explainability/se-explore-jigsaw).
+
 ## Supported Lean (Early Version)
 
-This version reads the Four-Piece Board Puzzle definitions in the
-[Puzzle Explorer](https://github.com/structural-explainability/se-explore-jigsaw).
-It reads `def`, `∀`, `∃`, `∈`, `∧`, `¬`, and `↔` in the forms those definitions use.
+This version reads `def` when it names a proposition, a predicate, or a relation.
+It reads `∀`, `∃`, `∧`, `∨`, `¬`, `→`, `↔`, `=`, `≠`, and `fun`.
 It does not translate arbitrary Lean or proofs.
-If a reading is missing, the kit stops and says so.
+If a definition cannot be read, the kit lists it and says why.
 
 ## The Name
 

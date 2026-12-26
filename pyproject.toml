@@ -71,7 +71,9 @@ classifiers = [
 
 # === 4. PROJECT RUNTIME ===
 # REQ: Keep runtime dependencies minimal and focused on essential functionality.
-dependencies = []
+dependencies = [
+    "se-theory-reference-kit>=0.6.0", # WHY: Loads the reference tables that list public Lean names.
+]
 
 # === 5. PROJECT LINKS ===
 [project.urls]
@@ -161,6 +163,9 @@ default-groups = "all"
 
 # WHY: Allow time for newly published dependency releases to be evaluated.
 exclude-newer = "7 days"
+
+# WHY: Allow immediate adoption of internally maintained se-theory-reference-kit releases.
+exclude-newer-package = { se-theory-reference-kit = false }
 
 # REQ: Include in projects with Git-derived dynamic versions.
 # OBS: Omit from projects with fixed versions.

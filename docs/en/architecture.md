@@ -2,17 +2,82 @@
 
 Lean parses and elaborates source files. The reader matches original syntax
 so a bounded quantifier retains its membership symbol.
-Python loads the reading tables and the Jigsaw vocabulary, invokes Lean,
+Python loads the reading tables, invokes Lean,
 checks the byte ranges, and assembles the JSON bundle.
+
+## Finding definitions
+
+`se-theory-reference-kit` loads the tables in the `reference` folder.
+They list each public Lean name, its source module, and a description.
+The kit reads the entries whose `lean_kind` is `def`.
+
+Jigsaw has no `reference/theory-reference.toml`,
+so its definitions have their own command path.
+
+## General rules
+
+The rules for repositories use the shape of the Lean and the names in it.
+They contain no names or meanings from a particular theory.
+
+- A reading has a sentence for the name, each group of explicit parameters,
+  the result type, and the definition.
+- Names, numbers, and functions applied to them appear as written.
+- Quotation marks show where a joined statement or a function type begins and ends.
+- Different connectives without parentheses are not read,
+  because English does not show how they are grouped.
+- The types that Lean works out come from Lean's elaboration.
+  They are separate from the types that the author wrote.
+
+## Parentheses and brackets
+
+A reading uses three conventions.
+
+| Convention                    | Purpose                                 | Role in the blocks |
+| ----------------------------- | --------------------------------------- | ------------------ |
+| Parentheses                   | Preserve grouping in the original Lean  | `symbol`           |
+| Square brackets               | Add logical grouping for readability    | `grouping`         |
+| Explanatory parentheticals    | Explain a reading, as “(at least one)”  | `explanation`      |
+
+Parentheses inside a value that is shown as written, such as `(Extend P x y)`,
+stay with that value.
+Square brackets and explanatory parentheticals match no Lean source.
+In the reading tables, `parenthetical` marks the explanatory part of a reading.
+
+### Future enhancement
+
+The separate roles can support two modes.
+
+- Learning mode, the default, includes explanatory parentheticals.
+- Compact mode omits explanatory parentheticals.
+
+## Application convention
+
+This is a Leanguish presentation convention.
+It does not change the meaning of the Lean, in which every input is a value.
+
+- `Generated P x y` reads “Generated P holds for x and y”.
+  `P` is a relation, and `x` and `y` are ordinary values.
+- Functions and relations stay with the name when they all come first
+  and the declaration names either those inputs or all of its inputs.
+- Otherwise, every input follows “holds for”.
+  `Admissible P D E` reads “Admissible holds for P, D and E”.
+- The convention uses the types in the declaration.
+  If a declaration relates two values of any type `A`,
+  the values can be functions or relations and still follow “holds for”.
+- If a type has a name that hides a function type, every input follows “holds for”.
+
+The place of the colon in a declaration does not determine
+how many inputs a relation has.
 
 ## Reading tables
 
 The English words are in TOML tables in `src/se_leanguish_kit/readings`.
 
-| Table          | Contents                                        |
-| -------------- | ----------------------------------------------- |
-| `symbols.toml` | Words and memory hooks for Lean symbols         |
-| `jigsaw.toml`  | Words for the Jigsaw predicates and collections |
+| Table             | Contents                                        |
+| ----------------- | ----------------------------------------------- |
+| `symbols.toml`    | Words and memory hooks for Lean symbols         |
+| `vocabulary.toml` | Explanations that come before the readings      |
+| `jigsaw.toml`     | Words for the Jigsaw predicates and collections |
 
 Lean recognizes the shape of an expression and sets the word order.
 The tables supply only the words.
@@ -22,7 +87,8 @@ so an entry names a symbol in one place.
 For example, `forall_comma` is the comma after `∀`,
 and `exists_comma` is the comma after `∃`.
 
-A missing reading stops the export.
+For a repository, a definition with a missing reading is listed with the reason.
+For Jigsaw, a missing reading stops the export.
 
 ## Reading and truth
 
@@ -41,5 +107,6 @@ original array for English display.
 ## Scope
 
 The Jigsaw command supports selected Four-Piece Board Puzzle definitions
-and statements. The separate Persistence example distinguishes the arrows
-in a relation type from implication. Its wording remains experimental.
+and statements. The repository command supports `def` when it names
+a proposition, a predicate, or a relation.
+An arrow in a type and an arrow between propositions have different readings.

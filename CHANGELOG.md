@@ -10,6 +10,23 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Readings of the public Lean definitions in any repository with reference tables,
+  which `se-theory-reference-kit` loads.
+- General reading rules for predicates, relations, function types, `fun`,
+  `∨`, `→`, `=`, `≠`, and quantifiers without `∈`.
+- A vocabulary that explains each term before the readings use it.
+- Separate sentences for the name, parameters, result type, and definition.
+- Types that Lean works out, from its elaboration.
+- Separate roles for original grouping, added grouping, and explanatory parentheticals.
+- A convention for reading a name followed by its inputs.
+- A list of the definitions that cannot be read, with the reason for each.
+
+### Changed
+
+- Read the Persistence `Consistent` definition with the general rules.
+
 ---
 
 ## [0.6.1] - 2026-12-24

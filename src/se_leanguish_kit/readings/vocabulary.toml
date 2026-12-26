@@ -1,0 +1,78 @@
+# ============================================================
+# Leanguish Vocabulary
+# se-leanguish-kit
+# ============================================================
+# Explanations that come before the readings that use them.
+#
+# REQ: An export includes only the entries that its readings use, in this order.
+# REQ: `{type}` stands for the type in the Lean being read.
+# REQ: `{values}` stands for the values of `Fin`.
+# REQ: A reading is added or changed only after the author approves it.
+
+schema = "se-leanguish-vocabulary-1"
+
+# === Types ===
+
+[[reading]]
+id = "type"
+lean = "{type} : Type"
+english = "{type} is of the type Type. {type} can be any type."
+
+[[reading]]
+id = "proposition"
+lean = "Prop"
+english = "Prop is the type of propositions. A proposition is a statement that can be True or False."
+
+[[reading]]
+id = "predicate"
+lean = "{type} → Prop"
+english = "This type takes one value of type {type} and returns a proposition about it. It is called a predicate on {type}."
+
+[[reading]]
+id = "binary_relation"
+lean = "{type} → {type} → Prop"
+english = "This type takes two values of type {type} and returns a proposition about them. It is called a binary relation on {type}."
+
+[[reading]]
+id = "relation_predicate"
+lean = "({type} → {type} → Prop) → Prop"
+english = "This type takes one binary relation on {type} and returns a proposition about it. It is called a predicate on binary relations on {type}."
+
+[[reading]]
+id = "fin"
+lean = "Fin {type}"
+english = "Fin {type} is the type with exactly {type} values: {values}."
+
+# === Parameters ===
+
+[[reading]]
+id = "explicit"
+lean = "(x : A)"
+english = "An explicit parameter is declared in parentheses. Its value is normally supplied when the name is used."
+
+[[reading]]
+id = "implicit"
+lean = "{x : A}"
+english = "An implicit parameter is declared in braces. Lean can often work out its value, so it is usually omitted when the name is used."
+
+# === Propositions ===
+
+[[reading]]
+id = "holds"
+lean = "R P x y"
+english = "A name followed by its inputs is a proposition, read as “R P holds for x and y”. When the grouping is clear, functions and relations that come first stay with the name. Otherwise, all inputs follow “holds for”. This is a Leanguish convention, and it does not change the meaning."
+
+[[reading]]
+id = "parentheses"
+lean = "( )"
+english = "Parentheses preserve the grouping in the original Lean."
+
+[[reading]]
+id = "brackets"
+lean = "[ ]"
+english = "Square brackets add logical grouping for readability. They are not in the original Lean."
+
+[[reading]]
+id = "explanation"
+lean = "∃"
+english = "Words in parentheses, such as “(at least one)”, explain a reading. They are added for the reader and are not in the original Lean."

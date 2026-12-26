@@ -9,6 +9,27 @@ uvx --from . se-leanguish-kit --version
 uvx --from . se-leanguish-kit tests/jigsaw
 ```
 
+## Repositories with reference tables
+
+The command accepts the path to a repository
+that has `reference/theory-reference.toml`.
+The repository must be built first.
+
+```shell
+lake build
+uvx se-leanguish-kit@latest .
+```
+
+The JSON has three lists.
+
+- `vocabulary` explains each term that the readings use.
+- `readings` has each definition's Lean, English reading, and description.
+  Its `parts` separate the name, parameters, result type, and definition.
+  `implicit` and `workedOut` have types that the definition does not state.
+- `unread` has the definitions that could not be read, with the reason for each.
+
+## Jigsaw
+
 The command accepts the path to a trusted Jigsaw repository and an optional
 `--state` of four bits. The default is `1111`.
 The fixture includes only that state. Lean elaboration can execute source code.

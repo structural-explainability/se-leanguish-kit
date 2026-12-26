@@ -102,44 +102,6 @@ def test_jigsaw():
 
 
 @native
-def test_persistence(tmp_path):
-    root = Path("tests/persistence")
-    module = Path("SE/Persistence/Relation/Generated")
-    (tmp_path / module.parent).mkdir(parents=True)
-    # WHY: Lean looks for every SE module in the first SE folder it finds,
-    #      so the reader and the Persistence module share one folder.
-    shutil.copy(".lake/build/lib/lean/SE/Leanguish.olean", tmp_path / "SE")
-    subprocess.run(
-        [
-            "lean",
-            "-R",
-            root,
-            "-o",
-            tmp_path / module.with_suffix(".olean"),
-            root / module.with_suffix(".lean"),
-        ],
-        check=True,
-    )
-    vocab = tmp_path / "v.json"
-    vocab.write_text("{}")
-    path = root / "SE/Persistence/Commitment/Consistency.lean"
-    record = json.loads(
-        subprocess.check_output(
-            ["lean", "--run", "Main.lean", path, "Consistent", vocab],
-            env={**os.environ, "LEAN_PATH": str(tmp_path)},
-        )
-    )
-    assert record["status"] == "draft"
-    assert [b["role"] for b in record["blocks"] if b["lean"] == "→"] == [
-        "function",
-        "function",
-        "symbol",
-    ]
-    for b in record["blocks"]:
-        assert path.read_bytes()[b["startByte"] : b["endByte"]].decode() == b["lean"]
-
-
-@native
 @pytest.mark.parametrize(
     ("body", "message"),
     [

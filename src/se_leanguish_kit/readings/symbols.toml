@@ -6,6 +6,7 @@
 #
 # REQ: Lean recognizes the shape of an expression and sets the word order.
 #      This file supplies only the words.
+# REQ: `parenthetical` is the part of a reading that is an explanatory parenthetical.
 # REQ: A reading is added or changed only after the author approves it.
 # REQ: Each `id` names one symbol in one place, because the same symbol
 #      can read differently in different places.
@@ -32,6 +33,7 @@ english = "of the type"
 id = "prop"
 lean = "Prop"
 english = "proposition (a statement that can be True or False)"
+parenthetical = "(a statement that can be True or False)"
 
 [[reading]]
 id = "assign"
@@ -58,6 +60,18 @@ lean = "¬"
 english = "it is not the case that"
 hook = "A minus sign with one end bent down"
 
+[[reading]]
+id = "or"
+lean = "∨"
+english = "or"
+hook = "A V"
+
+[[reading]]
+id = "implies"
+lean = "→"
+english = "implies"
+hook = "An arrow pointing in one direction"
+
 # === For all ===
 
 [[reading]]
@@ -83,6 +97,7 @@ english = ","
 id = "exists"
 lean = "∃"
 english = "There exists (at least one)"
+parenthetical = "(at least one)"
 hook = "A backwards E, for Exists"
 
 [[reading]]
@@ -101,3 +116,141 @@ id = "exists_not"
 lean = "¬"
 english = "is not"
 hook = "A minus sign with one end bent down"
+
+[[reading]]
+id = "exists_such_that"
+lean = ","
+english = "such that"
+
+# === Predicates and values ===
+
+[[reading]]
+id = "holds"
+lean = "D x y"
+english = "holds for"
+
+[[reading]]
+id = "eq"
+lean = "="
+english = "is equal to"
+hook = "Two parallel lines"
+
+[[reading]]
+id = "ne"
+lean = "≠"
+english = "is not equal to"
+hook = "An equal sign with a slash"
+
+# === Function types ===
+
+[[reading]]
+id = "type_takes"
+lean = "C → D → Prop"
+english = "takes"
+
+[[reading]]
+id = "type_value"
+lean = "C"
+english = "value of type"
+
+[[reading]]
+id = "type_values"
+lean = "C → C"
+english = "values of type"
+
+[[reading]]
+id = "type_returns"
+lean = "→"
+english = "and returns"
+
+[[reading]]
+id = "type_prop"
+lean = "Prop"
+english = "a proposition"
+
+[[reading]]
+id = "type_result"
+lean = "R"
+english = "a value of type"
+
+[[reading]]
+id = "proposition"
+lean = "Prop"
+english = "proposition"
+
+[[reading]]
+id = "propositions"
+lean = "Prop → Prop"
+english = "propositions"
+
+# === Short names for function types ===
+# REQ: vocabulary.toml explains each short name before a reading uses it.
+
+[[reading]]
+id = "predicate"
+lean = "C → Prop"
+english = "predicate on"
+
+[[reading]]
+id = "predicates"
+lean = "C → Prop"
+english = "predicates on"
+
+[[reading]]
+id = "binary_relation"
+lean = "C → C → Prop"
+english = "binary relation on"
+
+[[reading]]
+id = "binary_relations"
+lean = "C → C → Prop"
+english = "binary relations on"
+
+[[reading]]
+id = "relation_predicate"
+lean = "(C → C → Prop) → Prop"
+english = "predicate on binary relations on"
+
+[[reading]]
+id = "relation_predicates"
+lean = "(C → C → Prop) → Prop"
+english = "predicates on binary relations on"
+
+# === Functions ===
+
+[[reading]]
+id = "fun"
+lean = "fun"
+english = "the function that"
+
+[[reading]]
+id = "fun_takes"
+lean = "x y"
+english = "takes"
+
+[[reading]]
+id = "fun_ignores"
+lean = "_ _"
+english = "ignores"
+
+[[reading]]
+id = "fun_arrow"
+lean = "=>"
+english = "and returns"
+
+# === Complete sentences ===
+
+[[reading]]
+id = "each"
+lean = "P D"
+english = "Each of"
+
+[[reading]]
+id = "type_sentence"
+lean = ":"
+english = "is of the type"
+
+[[reading]]
+id = "assign_sentence"
+lean = ":="
+english = "is defined as"

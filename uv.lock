@@ -6,6 +6,9 @@ requires-python = ">=3.15"
 exclude-newer = "0001-01-01T00:00:00Z" # This has no effect and is included for backwards compatibility when using relative exclude-newer values.
 exclude-newer-span = "P7D"
 
+[options.exclude-newer-package]
+se-theory-reference-kit = false
+
 [[package]]
 name = "click"
 version = "8.5.1"
@@ -425,6 +428,9 @@ wheels = [
 name = "se-leanguish-kit"
 source = { editable = "." }
 default-groups = "all"
+dependencies = [
+    { name = "se-theory-reference-kit" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -439,6 +445,7 @@ docs = [
 ]
 
 [package.metadata]
+requires-dist = [{ name = "se-theory-reference-kit", specifier = ">=0.6.0" }]
 
 [package.metadata.requires-dev]
 dev = [
@@ -450,6 +457,15 @@ dev = [
 docs = [
     { name = "mkdocstrings", extras = ["python"] },
     { name = "zensical" },
+]
+
+[[package]]
+name = "se-theory-reference-kit"
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/51/1f/b57bd946fb1373022ad29df73d6e0fd20f7d4a3a1b1793aae70594362312/se_theory_reference_kit-0.6.0.tar.gz", hash = "sha256:4ca2074c5e6001aee5dda53d65df96a76b1b5b5ce4ae1e064a4004f6b6e20257", size = 40373, upload-time = "2026-12-24T15:23:29.352Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2f/e2/fa2069df57b954bdb1df6e31bba008adb420f36051f9ca4f18d04692a898/se_theory_reference_kit-0.6.0-py3-none-any.whl", hash = "sha256:5ea5957005e4d202cf21ab3c20af27f4458801b24eb009b80b6db7642cb187ff", size = 50976, upload-time = "2026-12-24T15:23:28.294Z" },
 ]
 
 [[package]]
