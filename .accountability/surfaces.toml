@@ -51,7 +51,7 @@ ai_max_authority = "prohibited"
 id = "cli-command-surface"
 object_kind = "file"
 paths = ["src/se_leanguish_kit/cli.py"]
-description = "Public command for help, version reporting, and Jigsaw reading exports."
+description = "Public command for help, version reporting, and reading exports."
 
 [[surface.role]]
 kind = "public_command_surface"
