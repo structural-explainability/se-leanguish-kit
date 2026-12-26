@@ -79,9 +79,10 @@ It also reads the puzzle definitions in the
 ## Supported Lean (Early Version)
 
 This version reads `def` and `abbrev` when they name a proposition, a predicate, or a relation.
+It also reads the statement of a `theorem` that has no assumption before the colon.
 It reads `∀`, `∃`, `∧`, `∨`, `¬`, `→`, `↔`, `=`, `≠`, `fun`, and names with a dot.
 It does not translate arbitrary Lean or proofs.
-If a definition cannot be read, the kit lists it and says why.
+If a definition or a theorem cannot be read, the kit lists it and says why.
 
 ## The Name
 

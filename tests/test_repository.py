@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from se_leanguish_kit import pages
 from se_leanguish_kit.readings import words
 from se_leanguish_kit.repository import definitions, export, fill
 
@@ -163,6 +164,21 @@ def age : Nat := 4
 
 theorem same (a : Person) : a = a := rfl
 
+structure Proof (likes : Person → Person → Prop) where
+  fair : Fair likes
+
+theorem fairMeans (likes : Person → Person → Prop) :
+    Fair likes ↔ ∀ a b, likes a b → ¬ Linked likes b a := Iff.rfl
+
+theorem unfair {likes : Person → Person → Prop} : ¬ Fair likes ↔ ¬ Fair likes := by
+  exact Iff.rfl
+
+theorem assumed (likes : Person → Person → Prop) (h : Fair likes) : Fair likes := h
+
+theorem carried (likes : Person → Person → Prop) (p : Proof likes) : Fair likes := p.fair
+
+theorem unused (_likes : Person → Person → Prop) (n : Nat) : n = n := rfl
+
 end Town
 """
 
@@ -254,20 +270,35 @@ REASONS = {
     "Pets": "does not state its type",
     "Missing": "did not declare",
 }
+THEOREMS = {
+    "fairMeans": "“Fair holds for likes” if and only if [for all a and b, "
+    "“likes holds for a and b” implies it is not the case that "
+    "“Linked likes holds for b and a”]",
+    # Square brackets show that the first words cover only one side.
+    "unfair": "[it is not the case that “Fair holds for likes”] if and only if "
+    "it is not the case that “Fair holds for likes”",
+}
+# A reading must not leave out something that a theorem depends on.
+ASSUMING = ["assumed", "carried", "unused"]
 # Lean says which of these are definitions, because the table does not.
 UNMARKED = ["Reach", "TwoDots"]
 NOT_DEFINITIONS = ["same", "Building.size", "Home", "Linked"]
+
+
+def kind(name: str) -> str:
+    """Give the kind that the table states for a name."""
+    return "theorem" if name in [*THEOREMS, *ASSUMING] else "def"
 
 
 @pytest.fixture(scope="module")
 def town(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Create a repository that shares no names with the SE theories."""
     folder = tmp_path_factory.mktemp("town")
-    names = [*MEANINGS, *REASONS]
+    names = [*MEANINGS, *REASONS, *THEOREMS, *ASSUMING]
     unmarked = [*UNMARKED, *NOT_DEFINITIONS]
     entries = "\n".join(
         f'[predicate."{n}"]\nlean_symbol = "Town.{n}"\n'
-        + ("" if n in unmarked else 'lean_kind = "def"\n')
+        + ("" if n in unmarked else f'lean_kind = "{kind(n)}"\n')
         + f'source_module = "Town"\ndescription = "About {n}."\n'
         for n in [*names, *NOT_DEFINITIONS]
     )
@@ -297,7 +328,7 @@ def exported(town: Path) -> dict:
 
 def test_definitions_come_from_the_reference_tables(town):
     listed = definitions(town)
-    names = [*MEANINGS, *REASONS, *NOT_DEFINITIONS]
+    names = [*MEANINGS, *REASONS, *THEOREMS, *ASSUMING, *NOT_DEFINITIONS]
     assert [e["name"] for e in listed] == [f"Town.{n}" for n in names]
     unmarked = [e["name"] for e in listed if not e["kind"]]
     assert set(unmarked) == {f"Town.{n}" for n in (*UNMARKED, *NOT_DEFINITIONS)}
@@ -316,7 +347,7 @@ def test_general_readings(town, exported):
     source = (town / "Town.lean").read_bytes()
     readings = {r["name"].removeprefix("Town."): r for r in result["readings"]}
     unread = {r["name"].removeprefix("Town."): r["reason"] for r in result["unread"]}
-    assert set(unread) == set(REASONS)
+    assert set(unread) == {*REASONS, *ASSUMING}
     for name, reason in REASONS.items():
         assert reason in unread[name]
 
@@ -348,6 +379,66 @@ def test_general_readings(town, exported):
     assert readings["Fair"]["implicit"] == ["Person is of the type Type."]
     assert readings["Cares"]["workedOut"] == ["pet is of the type Pet."]
     assert readings["Never"]["workedOut"] == []
+
+
+@native
+def test_theorem_statements(exported):
+    readings = {r["name"].removeprefix("Town."): r for r in exported["readings"]}
+    for name, meaning in THEOREMS.items():
+        record = readings[name]
+        assert part(record, "statement") == [
+            f"The theorem {name} states that {meaning}."
+        ]
+        assert ":=" not in record["lean"]
+    assert part(readings["fairMeans"], "parameter") == [f"likes is {RELATION}."]
+    unread = {r["name"].removeprefix("Town."): r["reason"] for r in exported["unread"]}
+    for name in ASSUMING:
+        assert "assumption" in unread[name]
+
+
+@native
+def test_pages_follow_the_lean_files(town, tmp_path):
+    read, total = pages.write(town, tmp_path)
+    text = (tmp_path / "entries.js").read_text(encoding="utf-8")
+    data = json.loads(text.removeprefix("const LEANGUISH = ").removesuffix(";\n"))
+    entries = data["entries"]
+    assert (
+        total
+        == len(entries)
+        == len(set(MEANINGS | REASONS | THEOREMS)) + len([*ASSUMING, *NOT_DEFINITIONS])
+    )
+    # Lean says that `same` is a theorem, because the table does not.
+    assert entries["Town.same"]["kind"] == "theorem"
+    assert read == len(MEANINGS) + len([*THEOREMS, "same"])
+    lines = [e["line"] for e in entries.values()]
+    assert lines == sorted(lines)
+
+    theorem = entries["Town.fairMeans"]
+    assert theorem["short"] == "fairMeans"
+    assert theorem["kind"] == "theorem"
+    assert theorem["proof"] == ":= Iff.rfl"
+    assert theorem["reading"].startswith("The theorem fairMeans states that ")
+    assert theorem["links"] == {"Fair": "Town.Fair", "Linked": "Town.Linked"}
+    assert entries["Town.Home"]["kind"] == "structure"
+    assert entries["Town.Home"]["lean"].startswith("structure Home")
+    assert not entries["Town.Home"]["reading"]
+
+    page = (tmp_path / "Town.html").read_text(encoding="utf-8")
+    assert 'data-source="Town.lean"' in page
+    for name in ("index.html", "pages.css", "pages.js"):
+        assert (tmp_path / name).is_file()
+
+
+def test_pages_omit_shared_namespaces():
+    assert pages.shared_prefix(["A.B.x", "A.B.C.y"]) == "A.B."
+    assert pages.shared_prefix(["A.x", "B.x"]) == ""
+    assert pages.shared_prefix(["A.B"]) == "A."
+    assert pages.shared_prefix([]) == ""
+
+
+def test_links_need_one_meaning():
+    pairs = [["a", "X.a"], ["b", "X.b"], ["b", "Y.b"], ["c", "Z.c"]]
+    assert pages.links(pairs, {"X.a", "X.b"}) == {"a": "X.a"}
 
 
 @native

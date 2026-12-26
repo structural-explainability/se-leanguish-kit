@@ -9,8 +9,8 @@ checks the byte ranges, and assembles the JSON bundle.
 
 `se-theory-reference-kit` loads the tables in the `reference` folder.
 They list each public Lean name, its source module, and a description.
-The kit reads the entries whose `lean_kind` is `def`.
-If an entry does not give `lean_kind`, Lean determines whether the name is a definition.
+The kit reads the entries whose `lean_kind` is `def` or `theorem`.
+If an entry does not give `lean_kind`, Lean determines what the name is.
 
 Lake identifies the package that has each imported module.
 The modules of a repository and its dependencies can share a first name, such as `SE`.
@@ -35,6 +35,31 @@ They contain no names or meanings from a particular theory.
   because English does not show how they are grouped.
 - The types that Lean works out come from Lean's elaboration.
   They are separate from the types that the author wrote.
+
+## Theorem statements
+
+A theorem reads “The theorem X states that …”.
+The reading comes from the statement. It does not repeat Lean's check of the proof.
+
+A theorem with an assumption before the colon is listed as unread.
+An assumption can be a proof, a value that carries a proof,
+or a value that the statement never uses.
+A reading without it would say more than the theorem does.
+
+When `¬` begins the left side of `↔` or `→`, square brackets show what it covers.
+
+## Pages
+
+A page keeps three sources apart.
+
+| Row         | Source                        |
+| ----------- | ----------------------------- |
+| Description | The reference tables          |
+| Leanguish   | The approved reading rules    |
+| Lean        | The original Lean file        |
+
+The links between names come from what Lean resolved.
+They do not come from spelling.
 
 ## Parentheses and brackets
 
@@ -140,5 +165,6 @@ original array for English display.
 
 The Jigsaw command supports selected Four-Piece Board Puzzle definitions
 and statements. The repository command supports `def` when it names
-a proposition, a predicate, or a relation.
+a proposition, a predicate, or a relation, and `theorem` when it has no assumption
+before the colon.
 An arrow in a type and an arrow between propositions have different readings.

@@ -18,6 +18,10 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 - Readings of `abbrev` when it names a proposition, a predicate, or a relation.
 - Readings of `∀` with one group of implicit names, as in `∀ {a b : A}`.
+- Readings of theorem statements that have no assumption before the colon.
+- Pages for a repository, one for each Lean file, with `--pages FOLDER`.
+  They list every name in the reference tables,
+  and each listed name in a reading opens its own entry.
 
 ---
 

@@ -281,6 +281,8 @@ structure Facts where
   problems : Std.HashMap Nat String := {}
   /-- The number of explicit parameters before the colon. -/
   explicit : Nat := 0
+  /-- Whether a theorem has an assumption before the colon. -/
+  assumption : Bool := false
 
 /-- Explain a name with a dot. The explanation is in parentheses, so the name stays as written. -/
 def Dot.text (v : Json) (d : Dot) : Except String String := do
@@ -535,7 +537,52 @@ def dotted (s : Syntax) : Array Syntax := (leaves s).filter isDotted
 partial def applications (s : Syntax) : Array Syntax :=
   (if s.isOfKind ``Parser.Term.app then #[s] else #[]) ++ s.getArgs.flatMap applications
 
-/-- Collect the facts that Lean recorded while it elaborated the definition. -/
+def isTheorem (cmd : Syntax) : Bool := cmd[1].isOfKind ``Parser.Command.theorem
+
+/-- A theorem without its proof. A reading of a statement does not use the proof. -/
+def withoutProof (cmd : Syntax) : Syntax :=
+  if isTheorem cmd then cmd.setArg 1 (cmd[1].setArg 3 .missing) else cmd
+
+/--
+How many inputs come before the colon of a theorem, including those declared around it.
+An input after the colon, as in `∀ a, P a`, is part of the statement.
+-/
+def inputsBeforeColon (state : Frontend.State) (cmd : Syntax) (type : Expr) : IO (Option Nat) := do
+  let stated := cmd[1][2][1][1]
+  for tree in state.commandState.infoState.trees do
+    let found := tree.foldInfo (init := #[]) fun ctx info found => match info with
+      | .ofTermInfo t =>
+        if positionOf t.stx == positionOf stated && endOf t.stx == endOf stated then
+          found.push (ctx, t) else found
+      | _ => found
+    if let some (ctx, t) := found[0]? then
+      let expr ← ctx.runMetaM t.lctx (instantiateMVars t.expr)
+      return some (type.getForallBinderNames.length - expr.getForallBinderNames.length)
+  return none
+
+/-- Whether a value of a type carries a proof, as a witness does. -/
+def carriesProof (type : Expr) : MetaM Bool := do
+  let env ← getEnv
+  let some s := (← Meta.whnf type).getAppFn.constName? | return false
+  unless isStructure env s do return false
+  (getStructureFieldsFlattened env s (includeSubobjectFields := false)).anyM fun field => do
+    let some projection := getProjFnForField? env s field | return false
+    Meta.forallTelescope (← getConstInfo projection).type fun _ result =>
+      Meta.isProp result
+
+/--
+Whether an input before the colon of a theorem is an assumption.
+A proof is one. So is a value that carries a proof, or that the statement never uses.
+WHY: A reading that left one of these out would say more than the theorem does.
+-/
+def isAssumption (params : Array Expr) (stated p : Expr) : MetaM Bool := do
+  if ← Meta.isProof p then return true
+  if ← carriesProof (← Meta.inferType p) then return true
+  unless (← p.fvarId!.getDecl).binderInfo.isExplicit do return false
+  if stated.containsFVar p.fvarId! then return false
+  return !(← params.anyM fun q => return (← Meta.inferType q).containsFVar p.fvarId!)
+
+/-- Collect the facts that Lean recorded while it elaborated the declaration. -/
 def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := do
   let start := positionOf cmd
   let stop := (cmd.getTailPos?.getD 0).byteIdx
@@ -609,21 +656,27 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
   let some info := state.commandState.env.find? name | return facts
   let context : Core.Context := {
     fileName := "", fileMap := default, currNamespace := names.1, openDecls := names.2 }
-  let (implicit, unnamed) ← Prod.fst <$> Meta.MetaM.toIO (do
-    Meta.forallTelescope info.type fun params _ => do
+  let bound ← if isTheorem cmd then inputsBeforeColon state cmd info.type else pure none
+  let (implicit, unnamed, assumption, explicit) ← Prod.fst <$> Meta.MetaM.toIO (do
+    Meta.forallBoundedTelescope info.type bound fun params stated => do
       let mut result := #[]
       let mut unnamed := false
+      let mut assumption := false
+      let mut explicit := 0
       for p in params do
         let d ← p.fvarId!.getDecl
+        if isTheorem cmd then if ← isAssumption params stated p then assumption := true
+        if d.binderInfo.isExplicit then explicit := explicit + 1
         unless d.binderInfo.isExplicit do
           if d.userName.hasMacroScopes then unnamed := true
           else result := result.push (d.userName.toString, ← Ty.ofExpr d.type)
-      return (result, unnamed)) context { env := state.commandState.env }
+      return (result, unnamed, assumption, explicit)) context { env := state.commandState.env }
   -- WHY: The implicit parameters of the definition itself come last, and have their own sentences.
   let own := (cmd[1][2][0].getArgs.filter (·.isOfKind ``Parser.Term.implicitBinder)).flatMap
     (·[1].getArgs)
   let implicit := implicit.extract 0 (implicit.size - own.size)
-  return { facts with implicit, unnamed, explicit := namedInputs info.type }
+  let explicit := if isTheorem cmd then explicit else namedInputs info.type
+  return { facts with implicit, unnamed, assumption, explicit }
 
 /-- A predicate or relation applied to values: `D x y` reads "D holds for x and y". -/
 def application (v : Json) (facts : Facts) (s : Syntax) : Reading := do
@@ -685,7 +738,11 @@ partial def proposition (v : Json) (facts : Facts) (s : Syntax) (quote : Bool :=
     let right ← proposition v facts s[2]
     let nested := key == "implies" && s[2].isOfKind ``Parser.Term.arrow ||
       s[2].isOfKind ``Parser.Term.forall || s[2].isOfKind `«term∃_,_»
-    return (← proposition v facts s[0]) ++ mark ++ (if nested then bracketed right else right)
+    let left ← proposition v facts s[0]
+    -- WHY: English does not show whether a leading "it is not the case that" covers both sides.
+    let left := if (key == "iff" || key == "implies") && s[0].isOfKind `«term¬_» then
+      bracketed left else left
+    return left ++ mark ++ (if nested then bracketed right else right)
   if s.isOfKind ``Parser.Term.forall then
     return (← block s[0] "symbol" (← inside v "forall")) ++
       (← quantified v facts s[1].getArgs (s[2].getArgs.flatMap (·.getArgs))) ++
@@ -800,6 +857,27 @@ def definition (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array 
   return parts.push ⟨"definition",
     applied ++ (← block d[3][0] "symbol" (← words v "assign_sentence")) ++ meaning⟩
 
+/--
+Read the statement of a theorem. The statement comes first, and then the parameters.
+The proof is not read. Lean checks the proof, and a reading does not repeat that check.
+-/
+def statement (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array Part) := do
+  let d := cmd[1]
+  if facts.unnamed then throw "A parameter of the theorem has no name"
+  if facts.assumption then throw "No approved reading for an assumption before the colon"
+  let params := d[2][0].getArgs
+  let names := (params.filter (·.isOfKind ``Parser.Term.explicitBinder)).flatMap (·[1].getArgs)
+  unless names.size == facts.explicit do
+    throw "An explicit parameter is declared outside the theorem"
+  let declared ← match facts.dots[positionOf d[1]]? with
+    | some dot => pure #[added (endOf d[1][0]) "explanation" (← dot.text v)]
+    | none => pure #[]
+  let spec := d[2][1]
+  let stated := (← block d[0] "symbol" (← words v "theorem")) ++
+    (← block d[1] "name" (verbatim d[1])) ++ declared ++
+    (← block spec[0] "symbol" (← words v "theorem_states")) ++ (← proposition v facts spec[1])
+  return #[⟨"statement", stated⟩] ++ (← params.mapM fun i => return ⟨"parameter", ← input v facts i⟩)
+
 /-- The names in a definition that have no written type. -/
 partial def untyped (s : Syntax) : Array Syntax :=
   let here := if s.isOfKind ``Parser.Term.forall && s[2].isNone then s[1].getArgs
@@ -859,10 +937,13 @@ def terms (facts : Facts) (cmd : Syntax) (parts : Array Part) (types : Array (St
     Array Json :=
   let blocks := parts.flatMap (·.blocks)
   let has := fun (role : String) => blocks.any (·.role == role)
-  let inDefinition := (parts.filter (·.part == "definition")).flatMap (·.blocks)
+  let inDefinition := (parts.filter fun p =>
+    p.part == "definition" || p.part == "statement").flatMap (·.blocks)
   let sizes := (applications cmd).filter fun a =>
     facts.constants[positionOf a[0]]? == some ``Fin && a[1].getArgs.size == 1
-  ((written cmd).flatMap (Ty.terms ∘ Ty.ofSyntax)) ++ types.flatMap (·.2.terms) ++
+  -- WHY: The colon of a theorem comes before its statement, which is not a type to explain.
+  let typed := if isTheorem cmd then written cmd[1][2][0] ++ written cmd[1][2][1][1] else written cmd
+  (typed.flatMap (Ty.terms ∘ Ty.ofSyntax)) ++ types.flatMap (·.2.terms) ++
     sizes.map (fun a => term "fin" (verbatim a[1])) ++
     (facts.implicit.filter (·.2 == .plain "Type")).map (fun (name, _) => term "type" name) ++
     (writtenTypes cmd).map (fun name => term "type" name) ++
@@ -898,39 +979,95 @@ def find? (state : Frontend.State) (map : FileMap) (name : Name) : Option Syntax
 def finished (blocks : Array Block) : String :=
   sentence (blocks.filter (·.english != "")) |>.replace "[ " "[" |>.replace " ]" "]" |>.replace " ”" "”"
 
-/-- Read each named definition. A definition that cannot be read gives the reason. -/
+/--
+The full name that Lean resolved for each name written in a declaration.
+The types of its values are included, so that a reader can follow them too.
+-/
+def resolved (state : Frontend.State) (cmd : Syntax) : IO (Array (String × String)) := do
+  let start := positionOf cmd
+  let stop := (cmd.getTailPos?.getD 0).byteIdx
+  let mut result := #[]
+  for tree in state.commandState.infoState.trees do
+    let found := tree.foldInfo (init := #[]) fun ctx info found => match info with
+      | .ofTermInfo t =>
+        let p := positionOf t.stx
+        if t.stx.isIdent && start ≤ p && p < stop then found.push (ctx, t) else found
+      | _ => found
+    for (ctx, t) in found do
+      if let some c := t.expr.getAppFn.constName? then
+        result := result.push (verbatim t.stx, c.toString)
+      if t.expr.isFVar then
+        result := result ++ (← ctx.runMetaM t.lctx do
+          let type ← instantiateMVars (← Meta.inferType t.expr)
+          type.getUsedConstants.mapM fun c =>
+            return ((← unresolveNameGlobal c).toString, c.toString))
+  return result.toList.eraseDups.toArray
+
+/-- What a declaration is, using the word that begins it in the source. -/
+def kindOf (env : Environment) (name : Name) (cmd : Option Syntax) : String :=
+  match cmd.bind fun cmd => (leaves cmd[1][0])[0]? with
+  | some word => verbatim word
+  | none => if env.isProjectionFn name then "field"
+    else if env.find? name matches some (.ctorInfo _) then "constructor" else ""
+
+/--
+Read each named definition and theorem statement.
+One that cannot be read gives the reason. Any other declaration keeps its source.
+-/
 def readAll (v : Json) (source : String) (state : Frontend.State) (names : Array String) :
     IO (Array Json) :=
   names.mapM fun (name : String) => do
-    let unread := fun (lean reason : String) =>
-      Json.mkObj [("name", name), ("status", "unread"), ("lean", lean), ("reason", reason)]
-    -- WHY: A table does not always say which names are definitions, so Lean does.
     let env := state.commandState.env
+    let map := source.toFileMap
+    let whole? := find? state map name.toName
+    let ranges := declRangeExt.find? (level := .exported) env name.toName <|>
+      declRangeExt.find? (level := .server) env name.toName
+    let shared := [("name", toJson name), ("kind", toJson (kindOf env name.toName whole?)),
+      ("line", toJson (ranges.map (·.selectionRange.pos.line) |>.getD 0))]
+    let unread := fun (lean reason : String) =>
+      Json.mkObj (shared ++ [("status", toJson "unread"), ("lean", toJson lean), ("reason", toJson reason)])
+    let names ← match whole? with
+      | some cmd => resolved state (withoutProof cmd)
+      | none => pure #[]
+    let shared := shared ++ [("names", toJson names)]
+    -- WHY: A table does not always say which names are definitions, so Lean does.
     if let some info := env.find? name.toName then
-      unless info matches .defnInfo _ && !env.isProjectionFn name.toName do
-        return Json.mkObj [("name", name), ("status", "other"), ("lean", "")]
-    let some cmd := find? state source.toFileMap name.toName
+      unless (info matches .defnInfo _ | .thmInfo _) && !env.isProjectionFn name.toName do
+        let lean := match whole?, ranges with
+          | some cmd, _ =>
+            String.Pos.Raw.extract source (cmd[1].getPos?.getD 0) (cmd[1].getTailPos?.getD 0)
+          | none, some r =>
+            String.Pos.Raw.extract source (map.ofPosition r.range.pos) (map.ofPosition r.range.endPos)
+          | none, none => ""
+        return Json.mkObj (shared ++ [("status", toJson "other"), ("lean", toJson lean)])
+    let some whole := whole?
       | return unread "" "Lean did not declare this name in the file"
+    let cmd := withoutProof whole
+    let proof := if isTheorem whole then
+        String.Pos.Raw.extract source (whole[1][3].getPos?.getD 0) (whole[1][3].getTailPos?.getD 0)
+      else ""
+    let shared := shared ++ [("proof", toJson proof)]
     let start := (cmd[1].getPos?.getD 0)
     let stop := (cmd[1].getTailPos?.getD 0)
     let lean := String.Pos.Raw.extract source start stop
     let facts ← gather state cmd name.toName
     let types := workedOut source.toFileMap facts cmd
     let result : Except String Json := do
-      let parts ← definition v facts cmd
+      let parts ← if isTheorem cmd then statement v facts cmd else definition v facts cmd
       let parts := parts.map fun p => { p with blocks := finish source p.blocks }
       let sentences := parts.map fun p => finished p.blocks ++ "."
       let json := (parts.zip sentences).map fun (p, text) =>
         Json.mkObj [("part", p.part), ("english", text), ("blocks", toJson p.blocks)]
-      return Json.mkObj [("name", name), ("status", "reading"),
-        ("sourceStartByte", toJson start.byteIdx), ("lean", lean),
-        ("english", " ".intercalate sentences.toList), ("parts", toJson json),
+      return Json.mkObj <| shared ++ [("status", toJson "reading"),
+        ("sourceStartByte", toJson start.byteIdx), ("lean", toJson lean),
+        ("english", toJson (" ".intercalate sentences.toList)), ("parts", toJson json),
         ("implicit", toJson (← typeSentences v facts.implicit)),
         ("workedOut", toJson (← typeSentences v types)),
         ("dots", toJson (dotFacts facts cmd)),
         ("terms", toJson (terms facts cmd parts types))]
     match result with
     | .ok json => return json
-    | .error reason => return unread lean reason
+    | .error reason =>
+      return Json.mkObj (shared ++ [("status", toJson "unread"), ("lean", toJson lean), ("reason", toJson reason)])
 
 end SE.Leanguish.General

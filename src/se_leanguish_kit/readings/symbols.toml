@@ -31,6 +31,17 @@ english = "Define the custom abbreviation"
 explanation = "Gives a chosen name to an expression, as def does. Lean sees through the name to its meaning when it looks for matching facts."
 
 [[reading]]
+id = "theorem"
+lean = "theorem"
+english = "The theorem"
+explanation = "Gives a name to a statement that has a proof. Lean checks the proof."
+
+[[reading]]
+id = "theorem_states"
+lean = ":"
+english = "states that"
+
+[[reading]]
 id = "type"
 lean = ":"
 english = "of the type"

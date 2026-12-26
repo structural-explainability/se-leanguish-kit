@@ -1,4 +1,4 @@
-"""Read the public Lean definitions that a repository lists in its reference tables."""
+"""Read the public Lean names that a repository lists in its reference tables."""
 
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +20,7 @@ from se_theory_reference_kit.reference.registry import (
 
 from se_leanguish_kit.readings import load, parentheticals, words
 
-__all__ = ["CONFIG", "definitions", "export"]
+__all__ = ["CONFIG", "definitions", "export", "listed", "records"]
 
 CONFIG = Path("reference/theory-reference.toml")
 
@@ -28,8 +28,8 @@ CONFIG = Path("reference/theory-reference.toml")
 WORKERS = 4
 
 
-def definitions(root: Path) -> list[dict[str, str]]:
-    """List the public definitions, using the tables that the reference kit loads.
+def listed(root: Path) -> list[dict[str, str]]:
+    """List every public Lean name, using the tables that the reference kit loads.
 
     A table that does not give `lean_kind` has an empty `kind`, and Lean supplies it.
     """
@@ -46,9 +46,13 @@ def definitions(root: Path) -> list[dict[str, str]]:
         for artifact in registry.artifacts
         for section in artifact.data
         for entry in section_entries(artifact.data, section).values()
-        if entry.get("lean_kind") == "def"
-        or ("lean_kind" not in entry and {"lean_symbol", "source_module"} <= set(entry))
+        if {"lean_symbol", "source_module"} <= set(entry)
     ]
+
+
+def definitions(root: Path) -> list[dict[str, str]]:
+    """List the definitions and theorems, and the names whose table gives no kind."""
+    return [e for e in listed(root) if e["kind"] in ("def", "theorem", "")]
 
 
 def run(command: Sequence[str | Path], folder: Path, env: dict[str, str]) -> str:
@@ -75,7 +79,23 @@ def lean_path(root: Path) -> str:
 
 
 def export(root: Path) -> dict[str, Any]:
-    """Read every listed definition. List those that cannot be read, with the reason."""
+    """Read the definitions and theorem statements. List the others with the reason."""
+    entries = definitions(root)
+    kept = [
+        result
+        for entry, record in zip(entries, records(root, entries), strict=True)
+        if (result := checked(entry, record))
+    ]
+    return {
+        "schema": "se-leanguish-repository-1",
+        "vocabulary": vocabulary(kept),
+        "readings": [r for r in kept if r["status"] == "reading"],
+        "unread": [r for r in kept if r["status"] == "unread"],
+    }
+
+
+def records(root: Path, entries: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Ask Lean about each entry. The records have the same order as the entries."""
     if shutil.which("lake") is None:
         raise ValueError(
             "Lean is required to create readings, and it was not found. "
@@ -83,7 +103,6 @@ def export(root: Path) -> dict[str, Any]:
             "open a new terminal, and run this command again."
         )
     root = root.resolve()
-    entries = definitions(root)
     kit = Path(__file__).resolve().parent / "lean"
     if not kit.is_dir():
         # WHY: Editable installs use the original sources at the repository root.
@@ -117,13 +136,15 @@ def export(root: Path) -> dict[str, Any]:
             json.dumps(tables), encoding="utf-8", newline="\n"
         )
 
-        def read(item: tuple[int, str]) -> list[dict[str, Any]]:
+        def read(item: tuple[int, str]) -> list[tuple[int, dict[str, Any]]]:
             index, path = item
-            listed = [e for e in entries if e["source"] == path]
+            places = [i for i, e in enumerate(entries) if e["source"] == path]
             names = folder / f"names{index}.json"
             # REQ: Write UTF-8 with LF line endings on every platform.
             names.write_text(
-                json.dumps([e["name"] for e in listed]), encoding="utf-8", newline="\n"
+                json.dumps([entries[i]["name"] for i in places]),
+                encoding="utf-8",
+                newline="\n",
             )
             # WHY: Lake knows which package has each imported module.
             #      Lean alone looks in only one folder for modules that share a first name.
@@ -135,30 +156,25 @@ def export(root: Path) -> dict[str, Any]:
                 newline="\n",
             )
             arguments = [root / path, names.name, "words.json", setup.name]
-            records = json.loads(
+            found = json.loads(
                 run(
                     ["lean", "--run", "Main.lean", "--definitions", *arguments],
                     folder,
                     env,
                 )
             )
-            check_source(root / path, records)
-            return [
-                kept
-                for e, r in zip(listed, records, strict=True)
-                if (kept := checked(e, r))
-            ]
+            check_source(root / path, found)
+            return list(zip(places, found, strict=True))
 
         paths = list(dict.fromkeys(e["source"] for e in entries))
         with ThreadPoolExecutor(WORKERS) as pool:
-            records = [r for group in pool.map(read, enumerate(paths)) for r in group]
+            groups = list(pool.map(read, enumerate(paths)))
+    return [record for _, record in sorted((r for g in groups for r in g), key=place)]
 
-    return {
-        "schema": "se-leanguish-repository-1",
-        "vocabulary": vocabulary(records),
-        "readings": [r for r in records if r["status"] == "reading"],
-        "unread": [r for r in records if r["status"] == "unread"],
-    }
+
+def place(item: tuple[int, dict[str, Any]]) -> int:
+    """Give the place of a record among the entries."""
+    return item[0]
 
 
 def checked(entry: dict[str, str], record: dict[str, Any]) -> dict[str, Any] | None:
@@ -169,7 +185,10 @@ def checked(entry: dict[str, str], record: dict[str, Any]) -> dict[str, Any] | N
             return None
         reason = f"The table gives `{kind}`, and Lean does not"
         record = record | {"status": "unread", "reason": reason}
-    return {k: v for k, v in entry.items() if k != "kind"} | record
+    # WHY: The export keeps its schema. The pages use the facts that are left out here.
+    page_only = {"kind", "line", "names", "proof"}
+    joined = entry | record
+    return {k: v for k, v in joined.items() if k not in page_only}
 
 
 def vocabulary(records: list[dict[str, Any]]) -> list[dict[str, str]]:
