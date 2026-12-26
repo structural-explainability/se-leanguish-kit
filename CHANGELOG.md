@@ -21,6 +21,8 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 - Types that Lean works out, from its elaboration.
 - Separate roles for original grouping, added grouping, and explanatory parentheticals.
 - A convention for reading a name followed by its inputs.
+- Readings of names with a dot, as fields, definitions applied to a value,
+  and names within a namespace.
 - A list of the definitions that cannot be read, with the reason for each.
 
 ### Changed

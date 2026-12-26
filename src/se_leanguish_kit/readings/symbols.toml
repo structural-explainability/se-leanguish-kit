@@ -141,6 +141,26 @@ lean = "≠"
 english = "is not equal to"
 hook = "An equal sign with a slash"
 
+# === Names with a dot ===
+# REQ: The name appears as written. Its explanation follows its first use.
+# REQ: `{name}` is after the dot, `{owner}` is before it,
+#      and `{type}` is the name of the type of the value before it.
+
+[[reading]]
+id = "dot_field"
+lean = "x.f"
+english = "({name} is a field of {owner}, which is of the type {type})"
+
+[[reading]]
+id = "dot_definition"
+lean = "x.f"
+english = "({name} is a definition applied to {owner}, which is of the type {type})"
+
+[[reading]]
+id = "dot_namespace"
+lean = "A.f"
+english = "({name} is a name within the {owner} namespace)"
+
 # === Function types ===
 
 [[reading]]

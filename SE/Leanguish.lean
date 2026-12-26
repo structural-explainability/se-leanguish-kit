@@ -134,19 +134,24 @@ the names in it. They contain no names or meanings from a particular theory. -/
 /-- The words for one place in an expression. -/
 def words (v : Json) (key : String) : Except String String := approved v "symbols" key
 
+def leafText : Syntax → String
+  | .atom _ value => value
+  | .ident _ raw _ _ => raw.toString
+  | _ => ""
+
+def spaceAfter (leaf : Syntax) : String :=
+  if leaf.getTrailing?.any (!·.isEmpty) then " " else ""
+
 /-- The original Lean on one line, without comments, for text that is shown as written. -/
-def verbatim (s : Syntax) : String := Id.run do
-  let parts := leaves s
-  let mut result := ""
-  for h : i in [0:parts.size] do
-    let part := parts[i]
-    let text := match part with
-      | .atom _ value => value
-      | .ident _ raw _ _ => raw.toString
-      | _ => ""
-    let spaced := part.getTrailing?.any (!·.isEmpty)
-    result := result ++ text ++ (if spaced && i + 1 < parts.size then " " else "")
-  return result
+def verbatim (s : Syntax) : String :=
+  "".intercalate ((leaves s).toList.map fun leaf => leafText leaf ++ spaceAfter leaf)
+    |>.trimAsciiEnd.toString
+
+def positionOf (s : Syntax) : Nat := (s.getPos?.getD 0).byteIdx
+def endOf (s : Syntax) : Nat := (s.getTailPos?.getD 0).byteIdx
+
+/-- Whether a name is written with a dot. What the dot means comes from Lean, not from here. -/
+def isDotted (s : Syntax) : Bool := s.isIdent && s.getId.components.length > 1
 
 /-- Table words begin with a capital letter. Inside a sentence they do not. -/
 def inside (v : Json) (key : String) : Except String String := return (← words v key).decapitalize
@@ -156,6 +161,9 @@ def span (a b : Syntax) (role english : String) : Reading := do
   let some first := a.getPos? | throw "Missing source start"
   let some last := b.getTailPos? | throw "Missing source end"
   return #[⟨"", first.byteIdx, last.byteIdx, role, english⟩]
+
+/-- Words that are added for the reader after a place in the source. They match no Lean source. -/
+def added (place : Nat) (role english : String) : Block := ⟨"", place, place, role, english⟩
 
 /--
 Read a symbol, keeping its explanatory parenthetical in a block of its own.
@@ -167,12 +175,19 @@ def explained (v : Json) (s : Syntax) (key : String) : Reading := do
   let some last := s.getTailPos? | throw "Missing source end"
   let words := (english.dropEnd explanation.length).trimAscii.toString
   return (← block s "symbol" words) ++
-    #[⟨"", last.byteIdx, last.byteIdx, "explanation", explanation⟩]
+    #[added last.byteIdx "explanation" explanation]
+
+/-- Put a mark after the last word. The mark stays when an explanation before it is omitted. -/
+def closed (blocks : Array Block) (mark : String) : Array Block :=
+  match blocks.back? with
+  | none => blocks
+  | some last =>
+    if last.role == "explanation" then blocks.push (added last.endByte "punctuation" mark)
+    else blocks.modify (blocks.size - 1) fun b => { b with english := b.english ++ mark }
 
 /-- Quotation marks show where a joined statement or a type begins and ends. -/
 def quoted (blocks : Array Block) : Array Block :=
-  let blocks := blocks.modify 0 fun b => { b with english := "“" ++ b.english }
-  blocks.modify (blocks.size - 1) fun b => { b with english := b.english ++ "”" }
+  closed (blocks.modify 0 fun b => { b with english := "“" ++ b.english }) "”"
 
 /-- Read "x", "x and y", or "x, y and z". -/
 def list (items : Array Syntax) (role : String) : Reading := do
@@ -183,22 +198,6 @@ def list (items : Array Syntax) (role : String) : Reading := do
       else if i + 2 < items.size then text ++ "," else text
     result := result ++ (← block items[i] role text)
   return result
-
-/-- Names, numbers, and functions applied to them are shown as written. -/
-partial def checkValue (s : Syntax) : Except String Unit := do
-  if s.isIdent then
-    if s.getId.components.length > 1 then throw s!"No approved reading for the dot in {s.getId}"
-  else if s.isOfKind ``Parser.Term.hole || s.isOfKind `num then return
-  else if s.isOfKind ``Parser.Term.app then
-    checkValue s[0]
-    s[1].getArgs.forM checkValue
-  else match s with
-    | `(($a)) => checkValue a
-    | _ => throw s!"No approved reading for the value {verbatim s}"
-
-def value (s : Syntax) : Reading := do
-  checkValue s
-  block s "value" (verbatim s)
 
 -- === Types ===
 
@@ -236,6 +235,100 @@ partial def Ty.ofExpr (type : Expr) : MetaM Ty := do
     | .function inputs result => return .function (input :: inputs) result
     | result => return .function [input] result
   return .plain (← Meta.ppExpr type).pretty
+
+-- === Names with a dot ===
+
+/--
+What Lean resolved for a name with a dot. The dot has one of three uses.
+- `field`: `x.f` is the field `f` of a structure that has the value `x`.
+- `definition`: `x.f` is the definition `f` applied to the value `x`.
+- `namespace`: `A.f` is the full name of `f`.
+-/
+structure Dot where
+  use : String
+  /-- The name after the dot. -/
+  name : String
+  /-- The value or the namespace before the dot. -/
+  owner : String
+  /-- The name of the value's type. -/
+  type : String := ""
+  /-- The place of the value among the explicit inputs, counted from 1. It need not be first. -/
+  input : Nat := 0
+  /-- Whether this is the first place that the definition uses the name. -/
+  first : Bool := false
+
+/-- What Lean's elaboration establishes about the source of one definition. -/
+structure Facts where
+  /-- The declaration that a name at a position refers to. -/
+  constants : Std.HashMap Nat Name := {}
+  /-- How many leading inputs stay with an applied name at a position. -/
+  leading : Std.HashMap Nat Nat := {}
+  /-- The type of a name that is introduced at a position. -/
+  binders : Std.HashMap Nat Ty := {}
+  /-- Implicit parameters, including those declared around the definition. -/
+  implicit : Array (String × Ty) := #[]
+  /-- Whether a parameter in square brackets has no name to show. -/
+  unnamed : Bool := false
+  /-- What Lean resolved for the name with a dot at a position. -/
+  dots : Std.HashMap Nat Dot := {}
+  /-- Why a name with a dot at a position has no reading. -/
+  problems : Std.HashMap Nat String := {}
+  /-- The number of explicit parameters before the colon. -/
+  explicit : Nat := 0
+
+/-- Explain a name with a dot. The explanation is in parentheses, so the name stays as written. -/
+def Dot.text (v : Json) (d : Dot) : Except String String := do
+  let words ← words v ("dot_" ++ d.use)
+  return words.replace "{name}" d.name |>.replace "{owner}" d.owner |>.replace "{type}" d.type
+
+/-- Names, numbers, and functions applied to them are shown as written. -/
+partial def checkValue (facts : Facts) (s : Syntax) : Except String Unit := do
+  if s.isIdent then
+    if isDotted s && !facts.dots.contains (positionOf s) then
+      let reason := facts.problems.getD (positionOf s) "Lean did not record what it means"
+      throw s!"No approved reading for the dot in {s.getId}: {reason}"
+  else if s.isOfKind ``Parser.Term.hole || s.isOfKind `num then return
+  else if s.isOfKind ``Parser.Term.app then
+    checkValue facts s[0]
+    s[1].getArgs.forM (checkValue facts)
+  else match s with
+    | `(($a)) => checkValue facts a
+    | _ => throw s!"No approved reading for the value {verbatim s}"
+
+/-- Show Lean as written, with an explanation after the first use of each name with a dot. -/
+def shown (v : Json) (facts : Facts) (first last : Syntax) (items : Array Syntax) (role : String) :
+    Reading := do
+  let mut blocks := #[]
+  let mut start := first
+  let mut text := ""
+  for leaf in items.flatMap leaves do
+    if text.isEmpty then start := leaf
+    text := text ++ leafText leaf
+    if let some dot := facts.dots[positionOf leaf]? then
+      if dot.first && isDotted leaf then
+        blocks := blocks ++ (← span start leaf role text) ++
+          #[added (endOf leaf) "explanation" (← dot.text v)]
+        text := ""
+        continue
+    text := text ++ spaceAfter leaf
+  if text.isEmpty then return blocks
+  return blocks ++ (← span start last role text.trimAsciiEnd.toString)
+
+def value (v : Json) (facts : Facts) (s : Syntax) (role : String := "value") : Reading := do
+  checkValue facts s
+  shown v facts s s #[s] role
+
+/-- Read "x", "x and y", or "x, y and z" for values. -/
+def values (v : Json) (facts : Facts) (items : Array Syntax) (role : String) : Reading := do
+  let mut result := #[]
+  for h : i in [0:items.size] do
+    let blocks ← value v facts items[i] role
+    result := result ++ (if i + 1 == items.size && i > 0 then
+        blocks.modify 0 fun b => { b with english := "and " ++ b.english }
+      else if i + 2 < items.size then closed blocks "," else blocks)
+  return result
+
+-- === Function types ===
 
 /-- The approved short names: the key of each name and the type that it is about. -/
 def Ty.short? : Ty → Option (String × String)
@@ -316,36 +409,22 @@ partial def checkType (s : Syntax) : Except String Unit := do
   if inputs.isEmpty then
     match s with
     | `(($t)) => checkType t
-    | _ => unless isProp s do checkValue s
+    | _ => unless isProp s do checkValue {} s
   else
     inputs.forM checkType
     checkType result
 
 /-- Read the type after a colon. `key` gives the words for the colon in its place. -/
-def typeOf (v : Json) (colon type : Syntax) (key : String) : Reading := do
-  checkType type
+def typeOf (v : Json) (facts : Facts) (colon type : Syntax) (key : String) : Reading := do
   let mark ← block colon "symbol" (← words v key)
+  if isProp type then return mark ++ (← block type "type" (verbatim type))
+  unless type.isOfKind ``Parser.Term.arrow do return mark ++ (← value v facts type "type")
+  checkType type
   if let some (short, a) := (Ty.ofSyntax type).short? then
     return mark ++ (← block type "type" s!"{← words v short} {a}")
-  if type.isOfKind ``Parser.Term.arrow then return mark ++ quoted (← functionType v type)
-  return mark ++ (← block type "type" (verbatim type))
+  return mark ++ quoted (← functionType v type)
 
 -- === Propositions ===
-
-/-- What Lean's elaboration establishes about the source of one definition. -/
-structure Facts where
-  /-- The declaration that a name at a position refers to. -/
-  constants : Std.HashMap Nat Name := {}
-  /-- How many leading inputs stay with an applied name at a position. -/
-  leading : Std.HashMap Nat Nat := {}
-  /-- The type of a name that is introduced at a position. -/
-  binders : Std.HashMap Nat Ty := {}
-  /-- Implicit parameters, including those declared around the definition. -/
-  implicit : Array (String × Ty) := #[]
-  /-- Whether a parameter in square brackets has no name to show. -/
-  unnamed : Bool := false
-  /-- The number of explicit parameters before the colon. -/
-  explicit : Nat := 0
 
 /-- Lean gives an input without a name a marked name of its own. -/
 def namedInputs : Expr → Nat
@@ -358,16 +437,21 @@ A Leanguish presentation convention. In `R P x y`, leading functions and relatio
 stay with the name and the remaining values follow "holds for".
 
 The convention uses the types that the declaration gives its inputs. It applies only when
-every function or relation comes before every other value, and the declaration names either
-those inputs or all of its inputs. Otherwise the grouping is unclear, and every input
-follows "holds for". A function whose declared type is a type parameter is a value like any other.
+every function or relation comes before every other value, and the declaration names those
+inputs. Otherwise the grouping is unclear, and every input follows "holds for".
+A function whose declared type is a type parameter is a value like any other.
+
+`written` is the place of an input that is written before a dot, so it is not in the list.
 -/
-def leadingInputs (type : Expr) : MetaM (Nat × Nat) := Meta.withReducible do
+def leadingInputs (type : Expr) (written : Nat := 0) : MetaM (Nat × Nat) := Meta.withReducible do
   Meta.forallTelescopeReducing type fun inputs _ => do
     let mut isFunction := #[]
     let mut clear := true
+    let mut place := 0
     for input in inputs do
       if (← input.fvarId!.getBinderInfo).isExplicit then
+        place := place + 1
+        if place == written then continue
         let type ← Meta.inferType input
         let shown := (← Meta.whnfR type).isForall
         -- WHY: A name such as `Rel A` can stand for a function type without showing one.
@@ -376,11 +460,68 @@ def leadingInputs (type : Expr) : MetaM (Nat × Nat) := Meta.withReducible do
     let total := isFunction.size
     let count := (isFunction.toList.takeWhile id).length
     let split := 0 < count && count < total && (isFunction.toList.drop count).all (!·)
-    let before := namedInputs type
-    let agrees := before == total || before == count
-    return (if clear && split && agrees then count else 0, total)
+    let named := namedInputs type
+    let named := if 0 < written && written ≤ named then named - 1 else named
+    return (if clear && split && count ≤ named then count else 0, total)
 
-def positionOf (s : Syntax) : Nat := (s.getPos?.getD 0).byteIdx
+/-- An inherited field is applied to a parent of the value. Return the value itself. -/
+partial def withoutParents (env : Environment) (e : Expr) : Expr :=
+  match e.getAppFn.constName? with
+  | some c => if env.isProjectionFn c && e.getAppNumArgs > 0 then withoutParents env e.appArg! else e
+  | none => e
+
+/--
+Resolve `x.f`, where Lean recorded the value `x` and elaborated the whole as `term`.
+Also return the number of leading inputs and of all inputs that are written after `x.f`.
+-/
+def resolveValue (s x : Syntax) (value term : Expr) : MetaM (Except String (Dot × Nat × Nat)) := do
+  let env ← getEnv
+  let term ← instantiateMVars term
+  let value ← instantiateMVars value
+  let written := s.getId.components
+  unless x.getId.components.length == 1 && written.length == 2 do
+    return .error "it has more than one dot"
+  let some c := term.getAppFn.constName? | return .error "Lean did not resolve it to a name"
+  let some typeName := (← Meta.whnfR (← Meta.inferType value)).getAppFn.constName?
+    | return .error "the type of the value has no name"
+  let info ← getConstInfo c
+  let isField := env.isProjectionFn c
+  unless isField || info matches .defnInfo _ do
+    return .error "the name after the dot is not a field or a definition"
+  -- WHY: Lean puts the value in the first explicit input of its type, which need not be first.
+  let mut place := 0
+  let mut found := 0
+  let mut type := info.type
+  for arg in term.getAppArgs do
+    let .forallE _ domain body binder := type | break
+    if binder.isExplicit then
+      place := place + 1
+      if found == 0 && domain.getAppFn.constName? == some c.getPrefix then
+        unless arg == value || withoutParents env arg == value do
+          return .error "Lean did not show which input the value is"
+        found := place
+    type := body
+  if found == 0 then return .error "Lean did not show which input the value is"
+  let (count, total) ← leadingInputs info.type found
+  let name := written.getLast!.toString
+  let typeName := (← unresolveNameGlobal typeName).toString
+  let dot : Dot := {
+    use := if isField then "field" else "definition"
+    name := name
+    owner := verbatim x
+    type := typeName
+    input := found }
+  return .ok (dot, count, total)
+
+/-- Explain a full name such as `A.f`, which ends the name that Lean resolved. -/
+def resolveName (s : Syntax) (resolved : Name) : Except String Dot :=
+  if s.getId.isSuffixOf resolved then
+    .ok { use := "namespace", name := s.getId.components.getLast!.toString,
+          owner := s.getId.getPrefix.toString }
+  else .error "Lean resolved it to a different name"
+
+/-- The names that are written with a dot, in the order of the source. -/
+def dotted (s : Syntax) : Array Syntax := (leaves s).filter isDotted
 
 partial def applications (s : Syntax) : Array Syntax :=
   (if s.isOfKind ``Parser.Term.app then #[s] else #[]) ++ s.getArgs.flatMap applications
@@ -390,16 +531,30 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
   let start := positionOf cmd
   let stop := (cmd.getTailPos?.getD 0).byteIdx
   let mut inputs : Std.HashMap Nat Nat := {}
-  for a in applications cmd do inputs := inputs.insert (positionOf a[0]) a[1].getArgs.size
+  let mut heads : Std.HashMap Nat Nat := {}
+  for a in applications cmd do
+    inputs := inputs.insert (positionOf a[0]) a[1].getArgs.size
+    heads := heads.insert (positionOf a[0]) (endOf a[0])
   let mut facts : Facts := {}
+  let dotNames := (dotted cmd).filter (positionOf · != positionOf cmd[1][1])
+  -- The value before each dot, and the whole term that begins with the name.
+  let mut before : Std.HashMap Nat TermInfo := {}
+  let mut whole : Std.HashMap Nat (ContextInfo × TermInfo) := {}
   for tree in state.commandState.infoState.trees do
     let found := tree.foldInfo (init := #[]) fun ctx info found => match info with
       | .ofTermInfo t =>
         let p := positionOf t.stx
-        if t.stx.isIdent && start ≤ p && p < stop then found.push (ctx, t) else found
+        let named := t.stx.isIdent || t.stx.isOfKind ``Parser.Term.app
+        if named && start ≤ p && p < stop then found.push (ctx, t) else found
       | _ => found
     for (ctx, t) in found do
       let p := positionOf t.stx
+      if let some s := dotNames.find? (positionOf · == p) then
+        if !t.isBinder && t.stx.isIdent && endOf t.stx < endOf s then before := before.insert p t
+        if !t.isBinder && endOf s ≤ endOf t.stx then
+          -- WHY: The value is an input of the application that the name begins.
+          if endOf s < endOf t.stx || !whole.contains p then whole := whole.insert p (ctx, t)
+      unless t.stx.isIdent do continue
       if t.isBinder then
         if t.expr.isFVar then
           let type ← ctx.runMetaM t.lctx do instantiateMVars (← Meta.inferType t.expr)
@@ -409,7 +564,7 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
       else
         if let some c := t.expr.getAppFn.constName? then
           facts := { facts with constants := facts.constants.insert p c }
-        if let some n := inputs[p]? then
+        if let some n := if heads[p]? == some (endOf t.stx) then inputs[p]? else none then
           let (count, total) ← ctx.runMetaM t.lctx do
             let head := t.expr.getAppFn
             let type ← match head with
@@ -417,6 +572,28 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
               | _ => instantiateMVars (← Meta.inferType head)
             leadingInputs type
           if total == n then facts := { facts with leading := facts.leading.insert p count }
+  let mut seen : Std.HashSet String := {}
+  for s in dotNames do
+    let p := positionOf s
+    let some (ctx, term) := whole[p]? | continue
+    let result ← match before[p]? with
+      | some x => ctx.runMetaM term.lctx (resolveValue s x.stx x.expr term.expr)
+      | none => pure <| match term.expr.getAppFn.constName? with
+        | some c => (resolveName s c).map (·, 0, 0)
+        | none => .error "Lean did not resolve it to a name"
+    match result with
+    | .error reason => facts := { facts with problems := facts.problems.insert p reason }
+    | .ok (dot, count, total) =>
+      let dot := { dot with first := !seen.contains (verbatim s) }
+      seen := seen.insert (verbatim s)
+      facts := { facts with dots := facts.dots.insert p dot }
+      if dot.input > 0 && inputs[p]? == some total then
+        facts := { facts with leading := facts.leading.insert p count }
+  let declared := cmd[1][1][0]
+  if isDotted declared then
+    match resolveName declared name with
+    | .ok dot => facts := { facts with dots := facts.dots.insert (positionOf declared) dot }
+    | .error _ => pure ()
   let some info := state.commandState.env.find? name | return facts
   let context : Core.Context := { fileName := "", fileMap := default }
   let (implicit, unnamed) ← Prod.fst <$> Meta.MetaM.toIO (do
@@ -434,26 +611,29 @@ def gather (state : Frontend.State) (cmd : Syntax) (name : Name) : IO Facts := d
 /-- A predicate or relation applied to values: `D x y` reads "D holds for x and y". -/
 def application (v : Json) (facts : Facts) (s : Syntax) : Reading := do
   unless s[0].isIdent do throw s!"No approved reading for {verbatim s}"
-  checkValue s
+  checkValue facts s
   let inputs := s[1].getArgs
   let n := facts.leading.getD (positionOf s[0]) 0
   let last := if n == 0 then s[0] else inputs[n - 1]!
-  let name := " ".intercalate ((#[s[0]] ++ inputs.extract 0 n).toList.map verbatim)
-  return (← span s[0] last "relation" (name ++ " " ++ (← words v "holds"))) ++
-    (← list (inputs.extract n inputs.size) "argument")
+  let name ← shown v facts s[0] last (#[s[0]] ++ inputs.extract 0 n) "relation"
+  let holds ← words v "holds"
+  let name := if name.back?.any (·.role == "explanation") then
+      name.push (added (endOf last) "relation" holds)
+    else closed name (" " ++ holds)
+  return name ++ (← values v facts (inputs.extract n inputs.size) "argument")
 
 def connectives : List (Name × String × String) :=
   [(`«term_∧_», "∧", "and"), (`«term_∨_», "∨", "or"), (`«term_↔_», "↔", "iff"),
     (``Parser.Term.arrow, "→", "implies")]
 
 /-- Quantified names, with their type when the Lean gives one. -/
-def binders (v : Json) (names typed : Array Syntax) : Reading := do
+def binders (v : Json) (facts : Facts) (names typed : Array Syntax) : Reading := do
   unless names.all (·.isIdent) do
     throw "No approved reading for this quantifier"
   let result ← list names "binder"
   match typed with
   | #[] => return result
-  | #[colon, type] => return result ++ (← typeOf v colon type "type")
+  | #[colon, type] => return result ++ (← typeOf v facts colon type "type")
   | _ => throw "Unsupported binder type"
 
 /-- Square brackets are grouping that Leanguish adds, so they match no Lean source. -/
@@ -479,14 +659,14 @@ partial def proposition (v : Json) (facts : Facts) (s : Syntax) (quote : Bool :=
     return (← proposition v facts s[0]) ++ mark ++ (if nested then bracketed right else right)
   if s.isOfKind ``Parser.Term.forall then
     return (← block s[0] "symbol" (← inside v "forall")) ++
-      (← binders v s[1].getArgs (s[2].getArgs.flatMap (·.getArgs))) ++
+      (← binders v facts s[1].getArgs (s[2].getArgs.flatMap (·.getArgs))) ++
       (← block s[3] "symbol" (← words v "forall_comma")) ++ (← proposition v facts s[4] false)
   if s.isOfKind `«term∃_,_» then
     let names := s[1][0]
     unless names.isOfKind ``Lean.unbracketedExplicitBinders do
       throw "No approved reading for this quantifier"
     return (← explained v s[0] "exists") ++
-      (← binders v (names[0].getArgs.map (·[0])) names[1].getArgs) ++
+      (← binders v facts (names[0].getArgs.map (·[0])) names[1].getArgs) ++
       (← block s[2] "symbol" (← words v "exists_such_that")) ++ (← proposition v facts s[3] false)
   if s.isOfKind ``Parser.Term.app then return atom (← application v facts s)
   match s with
@@ -496,10 +676,10 @@ partial def proposition (v : Json) (facts : Facts) (s : Syntax) (quote : Bool :=
       (← block leaf.back! "symbol" ")")
   | `(¬ $p) => return (← block s[0] "symbol" (← words v "not")) ++ (← proposition v facts p)
   | `($a = $b) =>
-    return atom ((← value a) ++ (← block s[1] "symbol" (← words v "eq")) ++ (← value b))
+    return atom ((← value v facts a) ++ (← block s[1] "symbol" (← words v "eq")) ++ (← value v facts b))
   | `($a ≠ $b) =>
-    return atom ((← value a) ++ (← block s[1] "symbol" (← words v "ne")) ++ (← value b))
-  | _ => if s.isIdent then return atom (← value s)
+    return atom ((← value v facts a) ++ (← block s[1] "symbol" (← words v "ne")) ++ (← value v facts b))
+  | _ => if s.isIdent then return atom (← value v facts s)
     throw s!"No approved reading for {verbatim s}"
 
 -- === Definitions ===
@@ -522,12 +702,12 @@ def subjectText (v : Json) (names : Array String) : Except String String := do
   return s!"{← words v "each"} {start} and {names.back?.getD ""}"
 
 /-- Parentheses mark an explicit parameter, so they have a place but no words. -/
-def input (v : Json) (s : Syntax) : Reading := do
+def input (v : Json) (facts : Facts) (s : Syntax) : Reading := do
   unless s.isOfKind ``Parser.Term.explicitBinder && s[3].isNone do
     throw s!"No approved reading for the input {verbatim s}"
   let #[colon, type] := s[2].getArgs | throw s!"The input {verbatim s} has no type"
   return (← block s[0] "explicit" "") ++ (← subject v s[1].getArgs "parameter") ++
-    (← typeOf v colon type "type_sentence") ++ (← block s[4] "explicit" "")
+    (← typeOf v facts colon type "type_sentence") ++ (← block s[4] "explicit" "")
 
 /-- Read `fun`, saying which inputs it takes or that it ignores them. -/
 def function (v : Json) (facts : Facts) (s : Syntax) (count : Nat) : Reading := do
@@ -562,18 +742,22 @@ def definition (v : Json) (facts : Facts) (cmd : Syntax) : Except String (Array 
   let (needs, _, result) := arrows spec[1]
   unless isProp result do throw "The definition does not give a proposition"
   let params := d[2][0].getArgs
+  let declared ← match facts.dots[positionOf d[1]]? with
+    | some dot => pure #[added (endOf d[1][0]) "explanation" (← dot.text v)]
+    | none => pure #[]
   let mut parts := #[⟨"name", (← block d[0] "symbol" (← words v "def")) ++
-    (← block d[1] "name" (verbatim d[1]))⟩]
-  for i in params do parts := parts.push ⟨"parameter", ← input v i⟩
+    (← block d[1] "name" (verbatim d[1])) ++
+    declared⟩]
+  for i in params do parts := parts.push ⟨"parameter", ← input v facts i⟩
   let names := params.flatMap (·[1].getArgs)
   unless names.size == facts.explicit do
     throw "An explicit parameter is declared outside the definition"
   let applied ← block d[1] "applied" (" ".intercalate ((#[d[1]] ++ names).toList.map verbatim))
-  parts := parts.push ⟨"result type", applied ++ (← typeOf v spec[0] spec[1] "type_sentence")⟩
+  parts := parts.push ⟨"result type", applied ++ (← typeOf v facts spec[0] spec[1] "type_sentence")⟩
   let body := d[3][1]
   let meaning ← if needs.isEmpty then proposition v facts body
     else if body.isOfKind ``Parser.Term.fun then function v facts body needs.size
-    else value body
+    else value v facts body
   return parts.push ⟨"definition",
     applied ++ (← block d[3][0] "symbol" (← words v "assign_sentence")) ++ meaning⟩
 
@@ -643,6 +827,13 @@ def terms (facts : Facts) (cmd : Syntax) (parts : Array Part) (types : Array (St
     (if has "grouping" then #[term "brackets"] else #[]) ++
     (if has "explanation" then #[term "explanation"] else #[])
 
+/-- What Lean resolved for each name with a dot, so that the reading can be checked. -/
+def dotFacts (facts : Facts) (cmd : Syntax) : Array Json :=
+  (dotted cmd).filterMap fun s => facts.dots[positionOf s]?.map fun dot =>
+    Json.mkObj ([("lean", toJson (verbatim s)), ("startByte", toJson (positionOf s)),
+      ("use", toJson dot.use), ("name", toJson dot.name), ("owner", toJson dot.owner)] ++
+      if dot.input == 0 then [] else [("type", toJson dot.type), ("input", toJson dot.input)])
+
 partial def declarations (s : Syntax) : Array Syntax :=
   if s.isOfKind ``Parser.Command.declaration then #[s] else s.getArgs.flatMap declarations
 
@@ -658,7 +849,7 @@ def find? (state : Frontend.State) (map : FileMap) (name : Name) : Option Syntax
 
 /-- Join the words of one sentence. -/
 def finished (blocks : Array Block) : String :=
-  sentence (blocks.filter (·.english != "")) |>.replace "[ " "[" |>.replace " ]" "]"
+  sentence (blocks.filter (·.english != "")) |>.replace "[ " "[" |>.replace " ]" "]" |>.replace " ”" "”"
 
 /-- Read each named definition. A definition that cannot be read gives the reason. -/
 def readAll (v : Json) (source : String) (state : Frontend.State) (names : Array String) :
@@ -684,6 +875,7 @@ def readAll (v : Json) (source : String) (state : Frontend.State) (names : Array
         ("english", " ".intercalate sentences.toList), ("parts", toJson json),
         ("implicit", toJson (← typeSentences v facts.implicit)),
         ("workedOut", toJson (← typeSentences v types)),
+        ("dots", toJson (dotFacts facts cmd)),
         ("terms", toJson (terms facts cmd parts types))]
     match result with
     | .ok json => return json

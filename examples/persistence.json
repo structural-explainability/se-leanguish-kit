@@ -3,6 +3,11 @@
   "vocabulary": [
     {
       "id": "type",
+      "lean": "T : Type",
+      "english": "T is of the type Type. T can be any type."
+    },
+    {
+      "id": "type",
       "lean": "C : Type",
       "english": "C is of the type Type. C can be any type."
     },
@@ -15,6 +20,11 @@
       "id": "proposition",
       "lean": "Prop",
       "english": "Prop is the type of propositions. A proposition is a statement that can be True or False."
+    },
+    {
+      "id": "predicate",
+      "lean": "C \u2192 Prop",
+      "english": "This type takes one value of type C and returns a proposition about it. It is called a predicate on C."
     },
     {
       "id": "binary_relation",
@@ -74,9 +84,4414 @@
   ],
   "readings": [
     {
+      "name": "SE.Persistence.Classification.Applicable",
+      "source": "SE/Persistence/Domain/Classification.lean",
+      "description": "transformation is applicable under classification.",
+      "dots": [
+        {
+          "lean": "Classification.Applicable",
+          "name": "Applicable",
+          "owner": "Classification",
+          "startByte": 1706,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.pattern",
+          "name": "pattern",
+          "owner": "classification",
+          "startByte": 1805,
+          "type": "Classification",
+          "use": "field"
+        }
+      ],
+      "english": "Define the custom name Classification.Applicable (Applicable is a name within the Classification namespace). classification is of the type Classification T. transformation is of the type T. Classification.Applicable classification transformation is of the type Prop. Classification.Applicable classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is not equal to none\u201d.",
+      "implicit": [
+        "T is of the type Type."
+      ],
+      "lean": "def Classification.Applicable (classification : Classification T) (transformation : T) :\n    Prop :=\n  classification.pattern transformation \u2260 none",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 1705,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 1702
+            },
+            {
+              "endByte": 1731,
+              "english": "Classification.Applicable",
+              "lean": "Classification.Applicable",
+              "role": "name",
+              "startByte": 1706
+            },
+            {
+              "endByte": 1731,
+              "english": "(Applicable is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1731
+            }
+          ],
+          "english": "Define the custom name Classification.Applicable (Applicable is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1733,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1732
+            },
+            {
+              "endByte": 1747,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 1733
+            },
+            {
+              "endByte": 1749,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1748
+            },
+            {
+              "endByte": 1766,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 1750
+            },
+            {
+              "endByte": 1767,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1766
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1769,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1768
+            },
+            {
+              "endByte": 1783,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "parameter",
+              "startByte": 1769
+            },
+            {
+              "endByte": 1785,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1784
+            },
+            {
+              "endByte": 1787,
+              "english": "T",
+              "lean": "T",
+              "role": "type",
+              "startByte": 1786
+            },
+            {
+              "endByte": 1788,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1787
+            }
+          ],
+          "english": "transformation is of the type T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1731,
+              "english": "Classification.Applicable classification transformation",
+              "lean": "Classification.Applicable",
+              "role": "applied",
+              "startByte": 1706
+            },
+            {
+              "endByte": 1790,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1789
+            },
+            {
+              "endByte": 1799,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 1795
+            }
+          ],
+          "english": "Classification.Applicable classification transformation is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1731,
+              "english": "Classification.Applicable classification transformation",
+              "lean": "Classification.Applicable",
+              "role": "applied",
+              "startByte": 1706
+            },
+            {
+              "endByte": 1802,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1800
+            },
+            {
+              "endByte": 1827,
+              "english": "\u201cclassification.pattern",
+              "lean": "classification.pattern",
+              "role": "value",
+              "startByte": 1805
+            },
+            {
+              "endByte": 1827,
+              "english": "(pattern is a field of classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1827
+            },
+            {
+              "endByte": 1842,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "value",
+              "startByte": 1828
+            },
+            {
+              "endByte": 1846,
+              "english": "is not equal to",
+              "lean": "\u2260",
+              "role": "symbol",
+              "startByte": 1843
+            },
+            {
+              "endByte": 1851,
+              "english": "none\u201d",
+              "lean": "none",
+              "role": "value",
+              "startByte": 1847
+            }
+          ],
+          "english": "Classification.Applicable classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is not equal to none\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 1702,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.Classification.IsIdentityPreserving",
+      "source": "SE/Persistence/Domain/Classification.lean",
+      "description": "transformation is applicable and identity-preserving under classification.",
+      "dots": [
+        {
+          "lean": "Classification.IsIdentityPreserving",
+          "name": "IsIdentityPreserving",
+          "owner": "Classification",
+          "startByte": 1972,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.pattern",
+          "name": "pattern",
+          "owner": "classification",
+          "startByte": 2081,
+          "type": "Classification",
+          "use": "field"
+        },
+        {
+          "lean": "ClassificationValue.prs",
+          "name": "prs",
+          "owner": "ClassificationValue",
+          "startByte": 2126,
+          "use": "namespace"
+        }
+      ],
+      "english": "Define the custom name Classification.IsIdentityPreserving (IsIdentityPreserving is a name within the Classification namespace). classification is of the type Classification T. transformation is of the type T. Classification.IsIdentityPreserving classification transformation is of the type Prop. Classification.IsIdentityPreserving classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is equal to some ClassificationValue.prs (prs is a name within the ClassificationValue namespace)\u201d.",
+      "implicit": [
+        "T is of the type Type."
+      ],
+      "lean": "def Classification.IsIdentityPreserving (classification : Classification T)\n    (transformation : T) : Prop :=\n  classification.pattern transformation = some ClassificationValue.prs",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 1971,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 1968
+            },
+            {
+              "endByte": 2007,
+              "english": "Classification.IsIdentityPreserving",
+              "lean": "Classification.IsIdentityPreserving",
+              "role": "name",
+              "startByte": 1972
+            },
+            {
+              "endByte": 2007,
+              "english": "(IsIdentityPreserving is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2007
+            }
+          ],
+          "english": "Define the custom name Classification.IsIdentityPreserving (IsIdentityPreserving is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2009,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2008
+            },
+            {
+              "endByte": 2023,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 2009
+            },
+            {
+              "endByte": 2025,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2024
+            },
+            {
+              "endByte": 2042,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 2026
+            },
+            {
+              "endByte": 2043,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2042
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2049,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2048
+            },
+            {
+              "endByte": 2063,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "parameter",
+              "startByte": 2049
+            },
+            {
+              "endByte": 2065,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2064
+            },
+            {
+              "endByte": 2067,
+              "english": "T",
+              "lean": "T",
+              "role": "type",
+              "startByte": 2066
+            },
+            {
+              "endByte": 2068,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2067
+            }
+          ],
+          "english": "transformation is of the type T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2007,
+              "english": "Classification.IsIdentityPreserving classification transformation",
+              "lean": "Classification.IsIdentityPreserving",
+              "role": "applied",
+              "startByte": 1972
+            },
+            {
+              "endByte": 2070,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2069
+            },
+            {
+              "endByte": 2075,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 2071
+            }
+          ],
+          "english": "Classification.IsIdentityPreserving classification transformation is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2007,
+              "english": "Classification.IsIdentityPreserving classification transformation",
+              "lean": "Classification.IsIdentityPreserving",
+              "role": "applied",
+              "startByte": 1972
+            },
+            {
+              "endByte": 2078,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2076
+            },
+            {
+              "endByte": 2103,
+              "english": "\u201cclassification.pattern",
+              "lean": "classification.pattern",
+              "role": "value",
+              "startByte": 2081
+            },
+            {
+              "endByte": 2103,
+              "english": "(pattern is a field of classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2103
+            },
+            {
+              "endByte": 2118,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "value",
+              "startByte": 2104
+            },
+            {
+              "endByte": 2120,
+              "english": "is equal to",
+              "lean": "=",
+              "role": "symbol",
+              "startByte": 2119
+            },
+            {
+              "endByte": 2149,
+              "english": "some ClassificationValue.prs",
+              "lean": "some ClassificationValue.prs",
+              "role": "value",
+              "startByte": 2121
+            },
+            {
+              "endByte": 2149,
+              "english": "(prs is a name within the ClassificationValue namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2149
+            },
+            {
+              "endByte": 2149,
+              "english": "\u201d",
+              "lean": "",
+              "role": "punctuation",
+              "startByte": 2149
+            }
+          ],
+          "english": "Classification.IsIdentityPreserving classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is equal to some ClassificationValue.prs (prs is a name within the ClassificationValue namespace)\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 1968,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.Classification.IsIdentityBreaking",
+      "source": "SE/Persistence/Domain/Classification.lean",
+      "description": "transformation is applicable and identity-breaking under classification.",
+      "dots": [
+        {
+          "lean": "Classification.IsIdentityBreaking",
+          "name": "IsIdentityBreaking",
+          "owner": "Classification",
+          "startByte": 2268,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.pattern",
+          "name": "pattern",
+          "owner": "classification",
+          "startByte": 2375,
+          "type": "Classification",
+          "use": "field"
+        },
+        {
+          "lean": "ClassificationValue.brk",
+          "name": "brk",
+          "owner": "ClassificationValue",
+          "startByte": 2420,
+          "use": "namespace"
+        }
+      ],
+      "english": "Define the custom name Classification.IsIdentityBreaking (IsIdentityBreaking is a name within the Classification namespace). classification is of the type Classification T. transformation is of the type T. Classification.IsIdentityBreaking classification transformation is of the type Prop. Classification.IsIdentityBreaking classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is equal to some ClassificationValue.brk (brk is a name within the ClassificationValue namespace)\u201d.",
+      "implicit": [
+        "T is of the type Type."
+      ],
+      "lean": "def Classification.IsIdentityBreaking (classification : Classification T)\n    (transformation : T) : Prop :=\n  classification.pattern transformation = some ClassificationValue.brk",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2267,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2264
+            },
+            {
+              "endByte": 2301,
+              "english": "Classification.IsIdentityBreaking",
+              "lean": "Classification.IsIdentityBreaking",
+              "role": "name",
+              "startByte": 2268
+            },
+            {
+              "endByte": 2301,
+              "english": "(IsIdentityBreaking is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2301
+            }
+          ],
+          "english": "Define the custom name Classification.IsIdentityBreaking (IsIdentityBreaking is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2303,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2302
+            },
+            {
+              "endByte": 2317,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 2303
+            },
+            {
+              "endByte": 2319,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2318
+            },
+            {
+              "endByte": 2336,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 2320
+            },
+            {
+              "endByte": 2337,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2336
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2343,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2342
+            },
+            {
+              "endByte": 2357,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "parameter",
+              "startByte": 2343
+            },
+            {
+              "endByte": 2359,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2358
+            },
+            {
+              "endByte": 2361,
+              "english": "T",
+              "lean": "T",
+              "role": "type",
+              "startByte": 2360
+            },
+            {
+              "endByte": 2362,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2361
+            }
+          ],
+          "english": "transformation is of the type T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2301,
+              "english": "Classification.IsIdentityBreaking classification transformation",
+              "lean": "Classification.IsIdentityBreaking",
+              "role": "applied",
+              "startByte": 2268
+            },
+            {
+              "endByte": 2364,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2363
+            },
+            {
+              "endByte": 2369,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 2365
+            }
+          ],
+          "english": "Classification.IsIdentityBreaking classification transformation is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2301,
+              "english": "Classification.IsIdentityBreaking classification transformation",
+              "lean": "Classification.IsIdentityBreaking",
+              "role": "applied",
+              "startByte": 2268
+            },
+            {
+              "endByte": 2372,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2370
+            },
+            {
+              "endByte": 2397,
+              "english": "\u201cclassification.pattern",
+              "lean": "classification.pattern",
+              "role": "value",
+              "startByte": 2375
+            },
+            {
+              "endByte": 2397,
+              "english": "(pattern is a field of classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2397
+            },
+            {
+              "endByte": 2412,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "value",
+              "startByte": 2398
+            },
+            {
+              "endByte": 2414,
+              "english": "is equal to",
+              "lean": "=",
+              "role": "symbol",
+              "startByte": 2413
+            },
+            {
+              "endByte": 2443,
+              "english": "some ClassificationValue.brk",
+              "lean": "some ClassificationValue.brk",
+              "role": "value",
+              "startByte": 2415
+            },
+            {
+              "endByte": 2443,
+              "english": "(brk is a name within the ClassificationValue namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2443
+            },
+            {
+              "endByte": 2443,
+              "english": "\u201d",
+              "lean": "",
+              "role": "punctuation",
+              "startByte": 2443
+            }
+          ],
+          "english": "Classification.IsIdentityBreaking classification transformation is defined as \u201cclassification.pattern (pattern is a field of classification, which is of the type Classification) transformation is equal to some ClassificationValue.brk (brk is a name within the ClassificationValue namespace)\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2264,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.Classification.WellFormed",
+      "source": "SE/Persistence/Domain/Classification.lean",
+      "description": "For every transformation, if it is in the declared persistence set of classification, then it is identity-preserving under classification.",
+      "dots": [
+        {
+          "lean": "Classification.WellFormed",
+          "name": "WellFormed",
+          "owner": "Classification",
+          "startByte": 2633,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.persist",
+          "name": "persist",
+          "owner": "classification",
+          "startByte": 2731,
+          "type": "Classification",
+          "use": "field"
+        },
+        {
+          "input": 1,
+          "lean": "classification.IsIdentityPreserving",
+          "name": "IsIdentityPreserving",
+          "owner": "classification",
+          "startByte": 2779,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.WellFormed (WellFormed is a name within the Classification namespace). classification is of the type Classification T. Classification.WellFormed classification is of the type Prop. Classification.WellFormed classification is defined as for all transformation, \u201cclassification.persist (persist is a field of classification, which is of the type Classification) holds for transformation\u201d implies \u201cclassification.IsIdentityPreserving (IsIdentityPreserving is a definition applied to classification, which is of the type Classification) holds for transformation\u201d.",
+      "implicit": [
+        "T is of the type Type."
+      ],
+      "lean": "def Classification.WellFormed (classification : Classification T) : Prop :=\n  \u2200 transformation,\n    classification.persist transformation \u2192\n      classification.IsIdentityPreserving transformation",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2632,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2629
+            },
+            {
+              "endByte": 2658,
+              "english": "Classification.WellFormed",
+              "lean": "Classification.WellFormed",
+              "role": "name",
+              "startByte": 2633
+            },
+            {
+              "endByte": 2658,
+              "english": "(WellFormed is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2658
+            }
+          ],
+          "english": "Define the custom name Classification.WellFormed (WellFormed is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2660,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2659
+            },
+            {
+              "endByte": 2674,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 2660
+            },
+            {
+              "endByte": 2676,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2675
+            },
+            {
+              "endByte": 2693,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 2677
+            },
+            {
+              "endByte": 2694,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2693
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2658,
+              "english": "Classification.WellFormed classification",
+              "lean": "Classification.WellFormed",
+              "role": "applied",
+              "startByte": 2633
+            },
+            {
+              "endByte": 2696,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2695
+            },
+            {
+              "endByte": 2701,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 2697
+            }
+          ],
+          "english": "Classification.WellFormed classification is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2658,
+              "english": "Classification.WellFormed classification",
+              "lean": "Classification.WellFormed",
+              "role": "applied",
+              "startByte": 2633
+            },
+            {
+              "endByte": 2704,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2702
+            },
+            {
+              "endByte": 2710,
+              "english": "for all",
+              "lean": "\u2200",
+              "role": "symbol",
+              "startByte": 2707
+            },
+            {
+              "endByte": 2725,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "binder",
+              "startByte": 2711
+            },
+            {
+              "endByte": 2726,
+              "english": ",",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 2725
+            },
+            {
+              "endByte": 2753,
+              "english": "\u201cclassification.persist",
+              "lean": "classification.persist",
+              "role": "relation",
+              "startByte": 2731
+            },
+            {
+              "endByte": 2753,
+              "english": "(persist is a field of classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2753
+            },
+            {
+              "endByte": 2753,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2753
+            },
+            {
+              "endByte": 2768,
+              "english": "transformation\u201d",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 2754
+            },
+            {
+              "endByte": 2772,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 2769
+            },
+            {
+              "endByte": 2814,
+              "english": "\u201cclassification.IsIdentityPreserving",
+              "lean": "classification.IsIdentityPreserving",
+              "role": "relation",
+              "startByte": 2779
+            },
+            {
+              "endByte": 2814,
+              "english": "(IsIdentityPreserving is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2814
+            },
+            {
+              "endByte": 2814,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2814
+            },
+            {
+              "endByte": 2829,
+              "english": "transformation\u201d",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 2815
+            }
+          ],
+          "english": "Classification.WellFormed classification is defined as for all transformation, \u201cclassification.persist (persist is a field of classification, which is of the type Classification) holds for transformation\u201d implies \u201cclassification.IsIdentityPreserving (IsIdentityPreserving is a definition applied to classification, which is of the type Classification) holds for transformation\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2629,
+      "status": "reading",
+      "workedOut": [
+        "transformation is of the type T."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.PresentationSound",
+      "source": "SE/Persistence/Relation/Observability.lean",
+      "description": "\u03c0 is sound for classification on dynamics: for every x and y, if x and y are identity-related, then \u03c0 x = \u03c0 y.",
+      "dots": [
+        {
+          "lean": "Classification.PresentationSound",
+          "name": "PresentationSound",
+          "owner": "Classification",
+          "startByte": 2309,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.identityRel",
+          "name": "identityRel",
+          "owner": "classification",
+          "startByte": 2444,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.PresentationSound (PresentationSound is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. \u03c0 is of the type \u201ctakes one value of type C and returns a value of type O\u201d. Classification.PresentationSound classification dynamics \u03c0 is of the type Prop. Classification.PresentationSound classification dynamics \u03c0 is defined as for all x and y, \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d implies \u201c\u03c0 x is equal to \u03c0 y\u201d.",
+      "implicit": [
+        "Each of T, C and O is of the type Type."
+      ],
+      "lean": "def Classification.PresentationSound (classification : Classification T)\n    (dynamics : Dynamics T C) (\u03c0 : C \u2192 O) : Prop :=\n  \u2200 x y, classification.identityRel dynamics x y \u2192 \u03c0 x = \u03c0 y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2308,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2305
+            },
+            {
+              "endByte": 2341,
+              "english": "Classification.PresentationSound",
+              "lean": "Classification.PresentationSound",
+              "role": "name",
+              "startByte": 2309
+            },
+            {
+              "endByte": 2341,
+              "english": "(PresentationSound is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2341
+            }
+          ],
+          "english": "Define the custom name Classification.PresentationSound (PresentationSound is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2343,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2342
+            },
+            {
+              "endByte": 2357,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 2343
+            },
+            {
+              "endByte": 2359,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2358
+            },
+            {
+              "endByte": 2376,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 2360
+            },
+            {
+              "endByte": 2377,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2376
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2383,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2382
+            },
+            {
+              "endByte": 2391,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 2383
+            },
+            {
+              "endByte": 2393,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2392
+            },
+            {
+              "endByte": 2406,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 2394
+            },
+            {
+              "endByte": 2407,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2406
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2409,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2408
+            },
+            {
+              "endByte": 2411,
+              "english": "\u03c0",
+              "lean": "\u03c0",
+              "role": "parameter",
+              "startByte": 2409
+            },
+            {
+              "endByte": 2413,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2412
+            },
+            {
+              "endByte": 2415,
+              "english": "\u201ctakes one value of type C",
+              "lean": "C",
+              "role": "type",
+              "startByte": 2414
+            },
+            {
+              "endByte": 2419,
+              "english": "and returns",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 2416
+            },
+            {
+              "endByte": 2421,
+              "english": "a value of type O\u201d",
+              "lean": "O",
+              "role": "type",
+              "startByte": 2420
+            },
+            {
+              "endByte": 2422,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2421
+            }
+          ],
+          "english": "\u03c0 is of the type \u201ctakes one value of type C and returns a value of type O\u201d.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2341,
+              "english": "Classification.PresentationSound classification dynamics \u03c0",
+              "lean": "Classification.PresentationSound",
+              "role": "applied",
+              "startByte": 2309
+            },
+            {
+              "endByte": 2424,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2423
+            },
+            {
+              "endByte": 2429,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 2425
+            }
+          ],
+          "english": "Classification.PresentationSound classification dynamics \u03c0 is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2341,
+              "english": "Classification.PresentationSound classification dynamics \u03c0",
+              "lean": "Classification.PresentationSound",
+              "role": "applied",
+              "startByte": 2309
+            },
+            {
+              "endByte": 2432,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2430
+            },
+            {
+              "endByte": 2438,
+              "english": "for all",
+              "lean": "\u2200",
+              "role": "symbol",
+              "startByte": 2435
+            },
+            {
+              "endByte": 2440,
+              "english": "x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 2439
+            },
+            {
+              "endByte": 2442,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 2441
+            },
+            {
+              "endByte": 2443,
+              "english": ",",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 2442
+            },
+            {
+              "endByte": 2470,
+              "english": "\u201cclassification.identityRel",
+              "lean": "classification.identityRel",
+              "role": "relation",
+              "startByte": 2444
+            },
+            {
+              "endByte": 2470,
+              "english": "(identityRel is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2470
+            },
+            {
+              "endByte": 2470,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2470
+            },
+            {
+              "endByte": 2479,
+              "english": "dynamics,",
+              "lean": "dynamics",
+              "role": "argument",
+              "startByte": 2471
+            },
+            {
+              "endByte": 2481,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 2480
+            },
+            {
+              "endByte": 2483,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 2482
+            },
+            {
+              "endByte": 2487,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 2484
+            },
+            {
+              "endByte": 2492,
+              "english": "\u201c\u03c0 x",
+              "lean": "\u03c0 x",
+              "role": "value",
+              "startByte": 2488
+            },
+            {
+              "endByte": 2494,
+              "english": "is equal to",
+              "lean": "=",
+              "role": "symbol",
+              "startByte": 2493
+            },
+            {
+              "endByte": 2499,
+              "english": "\u03c0 y\u201d",
+              "lean": "\u03c0 y",
+              "role": "value",
+              "startByte": 2495
+            }
+          ],
+          "english": "Classification.PresentationSound classification dynamics \u03c0 is defined as for all x and y, \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d implies \u201c\u03c0 x is equal to \u03c0 y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2305,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.PresentationComplete",
+      "source": "SE/Persistence/Relation/Observability.lean",
+      "description": "\u03c0 is complete for classification on dynamics: for every x and y, if \u03c0 x = \u03c0 y, then x and y are identity-related.",
+      "dots": [
+        {
+          "lean": "Classification.PresentationComplete",
+          "name": "PresentationComplete",
+          "owner": "Classification",
+          "startByte": 2689,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.identityRel",
+          "name": "identityRel",
+          "owner": "classification",
+          "startByte": 2843,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.PresentationComplete (PresentationComplete is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. \u03c0 is of the type \u201ctakes one value of type C and returns a value of type O\u201d. Classification.PresentationComplete classification dynamics \u03c0 is of the type Prop. Classification.PresentationComplete classification dynamics \u03c0 is defined as for all x and y, \u201c\u03c0 x is equal to \u03c0 y\u201d implies \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d.",
+      "implicit": [
+        "Each of T, C and O is of the type Type."
+      ],
+      "lean": "def Classification.PresentationComplete (classification : Classification T)\n    (dynamics : Dynamics T C) (\u03c0 : C \u2192 O) : Prop :=\n  \u2200 x y, \u03c0 x = \u03c0 y \u2192 classification.identityRel dynamics x y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2688,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2685
+            },
+            {
+              "endByte": 2724,
+              "english": "Classification.PresentationComplete",
+              "lean": "Classification.PresentationComplete",
+              "role": "name",
+              "startByte": 2689
+            },
+            {
+              "endByte": 2724,
+              "english": "(PresentationComplete is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2724
+            }
+          ],
+          "english": "Define the custom name Classification.PresentationComplete (PresentationComplete is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2726,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2725
+            },
+            {
+              "endByte": 2740,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 2726
+            },
+            {
+              "endByte": 2742,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2741
+            },
+            {
+              "endByte": 2759,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 2743
+            },
+            {
+              "endByte": 2760,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2759
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2766,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2765
+            },
+            {
+              "endByte": 2774,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 2766
+            },
+            {
+              "endByte": 2776,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2775
+            },
+            {
+              "endByte": 2789,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 2777
+            },
+            {
+              "endByte": 2790,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2789
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2792,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2791
+            },
+            {
+              "endByte": 2794,
+              "english": "\u03c0",
+              "lean": "\u03c0",
+              "role": "parameter",
+              "startByte": 2792
+            },
+            {
+              "endByte": 2796,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2795
+            },
+            {
+              "endByte": 2798,
+              "english": "\u201ctakes one value of type C",
+              "lean": "C",
+              "role": "type",
+              "startByte": 2797
+            },
+            {
+              "endByte": 2802,
+              "english": "and returns",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 2799
+            },
+            {
+              "endByte": 2804,
+              "english": "a value of type O\u201d",
+              "lean": "O",
+              "role": "type",
+              "startByte": 2803
+            },
+            {
+              "endByte": 2805,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2804
+            }
+          ],
+          "english": "\u03c0 is of the type \u201ctakes one value of type C and returns a value of type O\u201d.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2724,
+              "english": "Classification.PresentationComplete classification dynamics \u03c0",
+              "lean": "Classification.PresentationComplete",
+              "role": "applied",
+              "startByte": 2689
+            },
+            {
+              "endByte": 2807,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2806
+            },
+            {
+              "endByte": 2812,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 2808
+            }
+          ],
+          "english": "Classification.PresentationComplete classification dynamics \u03c0 is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2724,
+              "english": "Classification.PresentationComplete classification dynamics \u03c0",
+              "lean": "Classification.PresentationComplete",
+              "role": "applied",
+              "startByte": 2689
+            },
+            {
+              "endByte": 2815,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2813
+            },
+            {
+              "endByte": 2821,
+              "english": "for all",
+              "lean": "\u2200",
+              "role": "symbol",
+              "startByte": 2818
+            },
+            {
+              "endByte": 2823,
+              "english": "x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 2822
+            },
+            {
+              "endByte": 2825,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 2824
+            },
+            {
+              "endByte": 2826,
+              "english": ",",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 2825
+            },
+            {
+              "endByte": 2831,
+              "english": "\u201c\u03c0 x",
+              "lean": "\u03c0 x",
+              "role": "value",
+              "startByte": 2827
+            },
+            {
+              "endByte": 2833,
+              "english": "is equal to",
+              "lean": "=",
+              "role": "symbol",
+              "startByte": 2832
+            },
+            {
+              "endByte": 2838,
+              "english": "\u03c0 y\u201d",
+              "lean": "\u03c0 y",
+              "role": "value",
+              "startByte": 2834
+            },
+            {
+              "endByte": 2842,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 2839
+            },
+            {
+              "endByte": 2869,
+              "english": "\u201cclassification.identityRel",
+              "lean": "classification.identityRel",
+              "role": "relation",
+              "startByte": 2843
+            },
+            {
+              "endByte": 2869,
+              "english": "(identityRel is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2869
+            },
+            {
+              "endByte": 2869,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2869
+            },
+            {
+              "endByte": 2878,
+              "english": "dynamics,",
+              "lean": "dynamics",
+              "role": "argument",
+              "startByte": 2870
+            },
+            {
+              "endByte": 2880,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 2879
+            },
+            {
+              "endByte": 2882,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 2881
+            }
+          ],
+          "english": "Classification.PresentationComplete classification dynamics \u03c0 is defined as for all x and y, \u201c\u03c0 x is equal to \u03c0 y\u201d implies \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2685,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C."
+      ]
+    },
+    {
+      "name": "SE.Persistence.License.licensedStep",
+      "source": "SE/Persistence/Relation/License.lean",
+      "description": "The steps of the dynamics that the license licenses.",
+      "dots": [
+        {
+          "lean": "License.licensedStep",
+          "name": "licensedStep",
+          "owner": "License",
+          "startByte": 2146,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "dynamics.step",
+          "name": "step",
+          "owner": "dynamics",
+          "startByte": 2253,
+          "type": "Dynamics",
+          "use": "field"
+        },
+        {
+          "input": 1,
+          "lean": "L.licensed",
+          "name": "licensed",
+          "owner": "L",
+          "startByte": 2277,
+          "type": "License",
+          "use": "field"
+        }
+      ],
+      "english": "Define the custom name License.licensedStep (licensedStep is a name within the License namespace). L is of the type License T C. dynamics is of the type Dynamics T C. License.licensedStep L dynamics is of the type binary relation on C. License.licensedStep L dynamics is defined as the function that takes x and y and returns there exists (at least one) t such that \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for t, x and y\u201d and \u201cL.licensed (licensed is a field of L, which is of the type License) holds for t, x and y\u201d.",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def License.licensedStep (L : License T C) (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 t, dynamics.step t x y \u2227 L.licensed t x y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2145,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2142
+            },
+            {
+              "endByte": 2166,
+              "english": "License.licensedStep",
+              "lean": "License.licensedStep",
+              "role": "name",
+              "startByte": 2146
+            },
+            {
+              "endByte": 2166,
+              "english": "(licensedStep is a name within the License namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2166
+            }
+          ],
+          "english": "Define the custom name License.licensedStep (licensedStep is a name within the License namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2168,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2167
+            },
+            {
+              "endByte": 2169,
+              "english": "L",
+              "lean": "L",
+              "role": "parameter",
+              "startByte": 2168
+            },
+            {
+              "endByte": 2171,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2170
+            },
+            {
+              "endByte": 2183,
+              "english": "License T C",
+              "lean": "License T C",
+              "role": "type",
+              "startByte": 2172
+            },
+            {
+              "endByte": 2184,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2183
+            }
+          ],
+          "english": "L is of the type License T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2186,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2185
+            },
+            {
+              "endByte": 2194,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 2186
+            },
+            {
+              "endByte": 2196,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2195
+            },
+            {
+              "endByte": 2209,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 2197
+            },
+            {
+              "endByte": 2210,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2209
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2166,
+              "english": "License.licensedStep L dynamics",
+              "lean": "License.licensedStep",
+              "role": "applied",
+              "startByte": 2146
+            },
+            {
+              "endByte": 2212,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2211
+            },
+            {
+              "endByte": 2229,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 2213
+            }
+          ],
+          "english": "License.licensedStep L dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2166,
+              "english": "License.licensedStep L dynamics",
+              "lean": "License.licensedStep",
+              "role": "applied",
+              "startByte": 2146
+            },
+            {
+              "endByte": 2232,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2230
+            },
+            {
+              "endByte": 2238,
+              "english": "the function that",
+              "lean": "fun",
+              "role": "symbol",
+              "startByte": 2235
+            },
+            {
+              "endByte": 2240,
+              "english": "takes x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 2239
+            },
+            {
+              "endByte": 2242,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 2241
+            },
+            {
+              "endByte": 2245,
+              "english": "and returns",
+              "lean": "=>",
+              "role": "symbol",
+              "startByte": 2243
+            },
+            {
+              "endByte": 2249,
+              "english": "there exists",
+              "lean": "\u2203",
+              "role": "symbol",
+              "startByte": 2246
+            },
+            {
+              "endByte": 2249,
+              "english": "(at least one)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2249
+            },
+            {
+              "endByte": 2251,
+              "english": "t",
+              "lean": "t",
+              "role": "binder",
+              "startByte": 2250
+            },
+            {
+              "endByte": 2252,
+              "english": "such that",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 2251
+            },
+            {
+              "endByte": 2266,
+              "english": "\u201cdynamics.step",
+              "lean": "dynamics.step",
+              "role": "relation",
+              "startByte": 2253
+            },
+            {
+              "endByte": 2266,
+              "english": "(step is a field of dynamics, which is of the type Dynamics)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2266
+            },
+            {
+              "endByte": 2266,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2266
+            },
+            {
+              "endByte": 2268,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 2267
+            },
+            {
+              "endByte": 2270,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 2269
+            },
+            {
+              "endByte": 2272,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 2271
+            },
+            {
+              "endByte": 2276,
+              "english": "and",
+              "lean": "\u2227",
+              "role": "symbol",
+              "startByte": 2273
+            },
+            {
+              "endByte": 2287,
+              "english": "\u201cL.licensed",
+              "lean": "L.licensed",
+              "role": "relation",
+              "startByte": 2277
+            },
+            {
+              "endByte": 2287,
+              "english": "(licensed is a field of L, which is of the type License)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2287
+            },
+            {
+              "endByte": 2287,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 2287
+            },
+            {
+              "endByte": 2289,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 2288
+            },
+            {
+              "endByte": 2291,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 2290
+            },
+            {
+              "endByte": 2293,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 2292
+            }
+          ],
+          "english": "License.licensedStep L dynamics is defined as the function that takes x and y and returns there exists (at least one) t such that \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for t, x and y\u201d and \u201cL.licensed (licensed is a field of L, which is of the type License) holds for t, x and y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2142,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C.",
+        "t is of the type T."
+      ]
+    },
+    {
+      "name": "SE.Persistence.License.identityRel",
+      "source": "SE/Persistence/Relation/License.lean",
+      "description": "The identity relation generated by the licensed steps.",
+      "dots": [
+        {
+          "lean": "License.identityRel",
+          "name": "identityRel",
+          "owner": "License",
+          "startByte": 2404,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "L.licensedStep",
+          "name": "licensedStep",
+          "owner": "L",
+          "startByte": 2503,
+          "type": "License",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name License.identityRel (identityRel is a name within the License namespace). L is of the type License T C. dynamics is of the type Dynamics T C. License.identityRel L dynamics is of the type binary relation on C. License.identityRel L dynamics is defined as Generated (L.licensedStep (licensedStep is a definition applied to L, which is of the type License) dynamics).",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def License.identityRel (L : License T C) (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  Generated (L.licensedStep dynamics)",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 2403,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 2400
+            },
+            {
+              "endByte": 2423,
+              "english": "License.identityRel",
+              "lean": "License.identityRel",
+              "role": "name",
+              "startByte": 2404
+            },
+            {
+              "endByte": 2423,
+              "english": "(identityRel is a name within the License namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2423
+            }
+          ],
+          "english": "Define the custom name License.identityRel (identityRel is a name within the License namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2425,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2424
+            },
+            {
+              "endByte": 2426,
+              "english": "L",
+              "lean": "L",
+              "role": "parameter",
+              "startByte": 2425
+            },
+            {
+              "endByte": 2428,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2427
+            },
+            {
+              "endByte": 2440,
+              "english": "License T C",
+              "lean": "License T C",
+              "role": "type",
+              "startByte": 2429
+            },
+            {
+              "endByte": 2441,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2440
+            }
+          ],
+          "english": "L is of the type License T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2443,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 2442
+            },
+            {
+              "endByte": 2451,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 2443
+            },
+            {
+              "endByte": 2453,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2452
+            },
+            {
+              "endByte": 2466,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 2454
+            },
+            {
+              "endByte": 2467,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 2466
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2423,
+              "english": "License.identityRel L dynamics",
+              "lean": "License.identityRel",
+              "role": "applied",
+              "startByte": 2404
+            },
+            {
+              "endByte": 2469,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 2468
+            },
+            {
+              "endByte": 2486,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 2470
+            }
+          ],
+          "english": "License.identityRel L dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 2423,
+              "english": "License.identityRel L dynamics",
+              "lean": "License.identityRel",
+              "role": "applied",
+              "startByte": 2404
+            },
+            {
+              "endByte": 2489,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 2487
+            },
+            {
+              "endByte": 2517,
+              "english": "Generated (L.licensedStep",
+              "lean": "Generated (L.licensedStep",
+              "role": "value",
+              "startByte": 2492
+            },
+            {
+              "endByte": 2517,
+              "english": "(licensedStep is a definition applied to L, which is of the type License)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 2517
+            },
+            {
+              "endByte": 2527,
+              "english": "dynamics)",
+              "lean": "dynamics)",
+              "role": "value",
+              "startByte": 2518
+            }
+          ],
+          "english": "License.identityRel L dynamics is defined as Generated (L.licensedStep (licensedStep is a definition applied to L, which is of the type License) dynamics).",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 2400,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.License.OperatorLevelOn",
+      "source": "SE/Persistence/Relation/License.lean",
+      "description": "A license is operator-level on a dynamics when any two steps of the same operator are either both licensed or both not.",
+      "dots": [
+        {
+          "lean": "License.OperatorLevelOn",
+          "name": "OperatorLevelOn",
+          "owner": "License",
+          "startByte": 4123,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "dynamics.step",
+          "name": "step",
+          "owner": "dynamics",
+          "startByte": 4220,
+          "type": "Dynamics",
+          "use": "field"
+        },
+        {
+          "input": 1,
+          "lean": "dynamics.step",
+          "name": "step",
+          "owner": "dynamics",
+          "startByte": 4244,
+          "type": "Dynamics",
+          "use": "field"
+        },
+        {
+          "input": 1,
+          "lean": "L.licensed",
+          "name": "licensed",
+          "owner": "L",
+          "startByte": 4275,
+          "type": "License",
+          "use": "field"
+        },
+        {
+          "input": 1,
+          "lean": "L.licensed",
+          "name": "licensed",
+          "owner": "L",
+          "startByte": 4296,
+          "type": "License",
+          "use": "field"
+        }
+      ],
+      "english": "Define the custom name License.OperatorLevelOn (OperatorLevelOn is a name within the License namespace). L is of the type License T C. dynamics is of the type Dynamics T C. License.OperatorLevelOn L dynamics is of the type Prop. License.OperatorLevelOn L dynamics is defined as for all t, x, y, x' and y', \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for t, x and y\u201d implies [\u201cdynamics.step holds for t, x' and y'\u201d implies (\u201cL.licensed (licensed is a field of L, which is of the type License) holds for t, x and y\u201d if and only if \u201cL.licensed holds for t, x' and y'\u201d)].",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def License.OperatorLevelOn (L : License T C) (dynamics : Dynamics T C) : Prop :=\n  \u2200 t x y x' y', dynamics.step t x y \u2192 dynamics.step t x' y' \u2192\n    (L.licensed t x y \u2194 L.licensed t x' y')",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 4122,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 4119
+            },
+            {
+              "endByte": 4146,
+              "english": "License.OperatorLevelOn",
+              "lean": "License.OperatorLevelOn",
+              "role": "name",
+              "startByte": 4123
+            },
+            {
+              "endByte": 4146,
+              "english": "(OperatorLevelOn is a name within the License namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 4146
+            }
+          ],
+          "english": "Define the custom name License.OperatorLevelOn (OperatorLevelOn is a name within the License namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 4148,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 4147
+            },
+            {
+              "endByte": 4149,
+              "english": "L",
+              "lean": "L",
+              "role": "parameter",
+              "startByte": 4148
+            },
+            {
+              "endByte": 4151,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 4150
+            },
+            {
+              "endByte": 4163,
+              "english": "License T C",
+              "lean": "License T C",
+              "role": "type",
+              "startByte": 4152
+            },
+            {
+              "endByte": 4164,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 4163
+            }
+          ],
+          "english": "L is of the type License T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 4166,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 4165
+            },
+            {
+              "endByte": 4174,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 4166
+            },
+            {
+              "endByte": 4176,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 4175
+            },
+            {
+              "endByte": 4189,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 4177
+            },
+            {
+              "endByte": 4190,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 4189
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 4146,
+              "english": "License.OperatorLevelOn L dynamics",
+              "lean": "License.OperatorLevelOn",
+              "role": "applied",
+              "startByte": 4123
+            },
+            {
+              "endByte": 4192,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 4191
+            },
+            {
+              "endByte": 4197,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 4193
+            }
+          ],
+          "english": "License.OperatorLevelOn L dynamics is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 4146,
+              "english": "License.OperatorLevelOn L dynamics",
+              "lean": "License.OperatorLevelOn",
+              "role": "applied",
+              "startByte": 4123
+            },
+            {
+              "endByte": 4200,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 4198
+            },
+            {
+              "endByte": 4206,
+              "english": "for all",
+              "lean": "\u2200",
+              "role": "symbol",
+              "startByte": 4203
+            },
+            {
+              "endByte": 4208,
+              "english": "t,",
+              "lean": "t",
+              "role": "binder",
+              "startByte": 4207
+            },
+            {
+              "endByte": 4210,
+              "english": "x,",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 4209
+            },
+            {
+              "endByte": 4212,
+              "english": "y,",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 4211
+            },
+            {
+              "endByte": 4215,
+              "english": "x'",
+              "lean": "x'",
+              "role": "binder",
+              "startByte": 4213
+            },
+            {
+              "endByte": 4218,
+              "english": "and y'",
+              "lean": "y'",
+              "role": "binder",
+              "startByte": 4216
+            },
+            {
+              "endByte": 4219,
+              "english": ",",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 4218
+            },
+            {
+              "endByte": 4233,
+              "english": "\u201cdynamics.step",
+              "lean": "dynamics.step",
+              "role": "relation",
+              "startByte": 4220
+            },
+            {
+              "endByte": 4233,
+              "english": "(step is a field of dynamics, which is of the type Dynamics)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 4233
+            },
+            {
+              "endByte": 4233,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 4233
+            },
+            {
+              "endByte": 4235,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 4234
+            },
+            {
+              "endByte": 4237,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 4236
+            },
+            {
+              "endByte": 4239,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 4238
+            },
+            {
+              "endByte": 4243,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 4240
+            },
+            {
+              "endByte": 4244,
+              "english": "[",
+              "lean": "",
+              "role": "grouping",
+              "startByte": 4244
+            },
+            {
+              "endByte": 4257,
+              "english": "\u201cdynamics.step holds for",
+              "lean": "dynamics.step",
+              "role": "relation",
+              "startByte": 4244
+            },
+            {
+              "endByte": 4259,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 4258
+            },
+            {
+              "endByte": 4262,
+              "english": "x'",
+              "lean": "x'",
+              "role": "argument",
+              "startByte": 4260
+            },
+            {
+              "endByte": 4265,
+              "english": "and y'\u201d",
+              "lean": "y'",
+              "role": "argument",
+              "startByte": 4263
+            },
+            {
+              "endByte": 4269,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 4266
+            },
+            {
+              "endByte": 4275,
+              "english": "(",
+              "lean": "(",
+              "role": "symbol",
+              "startByte": 4274
+            },
+            {
+              "endByte": 4285,
+              "english": "\u201cL.licensed",
+              "lean": "L.licensed",
+              "role": "relation",
+              "startByte": 4275
+            },
+            {
+              "endByte": 4285,
+              "english": "(licensed is a field of L, which is of the type License)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 4285
+            },
+            {
+              "endByte": 4285,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 4285
+            },
+            {
+              "endByte": 4287,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 4286
+            },
+            {
+              "endByte": 4289,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 4288
+            },
+            {
+              "endByte": 4291,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 4290
+            },
+            {
+              "endByte": 4295,
+              "english": "if and only if",
+              "lean": "\u2194",
+              "role": "symbol",
+              "startByte": 4292
+            },
+            {
+              "endByte": 4306,
+              "english": "\u201cL.licensed holds for",
+              "lean": "L.licensed",
+              "role": "relation",
+              "startByte": 4296
+            },
+            {
+              "endByte": 4308,
+              "english": "t,",
+              "lean": "t",
+              "role": "argument",
+              "startByte": 4307
+            },
+            {
+              "endByte": 4311,
+              "english": "x'",
+              "lean": "x'",
+              "role": "argument",
+              "startByte": 4309
+            },
+            {
+              "endByte": 4314,
+              "english": "and y'\u201d",
+              "lean": "y'",
+              "role": "argument",
+              "startByte": 4312
+            },
+            {
+              "endByte": 4315,
+              "english": ")",
+              "lean": ")",
+              "role": "symbol",
+              "startByte": 4314
+            },
+            {
+              "endByte": 4315,
+              "english": "]",
+              "lean": "",
+              "role": "grouping",
+              "startByte": 4315
+            }
+          ],
+          "english": "License.OperatorLevelOn L dynamics is defined as for all t, x, y, x' and y', \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for t, x and y\u201d implies [\u201cdynamics.step holds for t, x' and y'\u201d implies (\u201cL.licensed (licensed is a field of L, which is of the type License) holds for t, x and y\u201d if and only if \u201cL.licensed holds for t, x' and y'\u201d)].",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 4119,
+      "status": "reading",
+      "workedOut": [
+        "t is of the type T.",
+        "Each of x, y, x' and y' is of the type C."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.breakingStep",
+      "source": "SE/Persistence/Relation/Breakage.lean",
+      "description": "breakingStep x y: there exists at least one transformation that is identity-breaking under classification and such that dynamics relates x to y by one step of it.",
+      "dots": [
+        {
+          "lean": "Classification.breakingStep",
+          "name": "breakingStep",
+          "owner": "Classification",
+          "startByte": 953,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.IsIdentityBreaking",
+          "name": "IsIdentityBreaking",
+          "owner": "classification",
+          "startByte": 1106,
+          "type": "Classification",
+          "use": "definition"
+        },
+        {
+          "input": 1,
+          "lean": "dynamics.step",
+          "name": "step",
+          "owner": "dynamics",
+          "startByte": 1159,
+          "type": "Dynamics",
+          "use": "field"
+        }
+      ],
+      "english": "Define the custom name Classification.breakingStep (breakingStep is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. Classification.breakingStep classification dynamics is of the type binary relation on C. Classification.breakingStep classification dynamics is defined as the function that takes x and y and returns there exists (at least one) transformation such that \u201cclassification.IsIdentityBreaking (IsIdentityBreaking is a definition applied to classification, which is of the type Classification) holds for transformation\u201d and \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for transformation, x and y\u201d.",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.breakingStep (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 transformation,\n    classification.IsIdentityBreaking transformation \u2227 dynamics.step transformation x y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 952,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 949
+            },
+            {
+              "endByte": 980,
+              "english": "Classification.breakingStep",
+              "lean": "Classification.breakingStep",
+              "role": "name",
+              "startByte": 953
+            },
+            {
+              "endByte": 980,
+              "english": "(breakingStep is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 980
+            }
+          ],
+          "english": "Define the custom name Classification.breakingStep (breakingStep is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 982,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 981
+            },
+            {
+              "endByte": 996,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 982
+            },
+            {
+              "endByte": 998,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 997
+            },
+            {
+              "endByte": 1015,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 999
+            },
+            {
+              "endByte": 1016,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1015
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1022,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1021
+            },
+            {
+              "endByte": 1030,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 1022
+            },
+            {
+              "endByte": 1032,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1031
+            },
+            {
+              "endByte": 1045,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 1033
+            },
+            {
+              "endByte": 1046,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1045
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 980,
+              "english": "Classification.breakingStep classification dynamics",
+              "lean": "Classification.breakingStep",
+              "role": "applied",
+              "startByte": 953
+            },
+            {
+              "endByte": 1048,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1047
+            },
+            {
+              "endByte": 1065,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 1049
+            }
+          ],
+          "english": "Classification.breakingStep classification dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 980,
+              "english": "Classification.breakingStep classification dynamics",
+              "lean": "Classification.breakingStep",
+              "role": "applied",
+              "startByte": 953
+            },
+            {
+              "endByte": 1068,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1066
+            },
+            {
+              "endByte": 1074,
+              "english": "the function that",
+              "lean": "fun",
+              "role": "symbol",
+              "startByte": 1071
+            },
+            {
+              "endByte": 1076,
+              "english": "takes x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 1075
+            },
+            {
+              "endByte": 1078,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 1077
+            },
+            {
+              "endByte": 1081,
+              "english": "and returns",
+              "lean": "=>",
+              "role": "symbol",
+              "startByte": 1079
+            },
+            {
+              "endByte": 1085,
+              "english": "there exists",
+              "lean": "\u2203",
+              "role": "symbol",
+              "startByte": 1082
+            },
+            {
+              "endByte": 1085,
+              "english": "(at least one)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1085
+            },
+            {
+              "endByte": 1100,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "binder",
+              "startByte": 1086
+            },
+            {
+              "endByte": 1101,
+              "english": "such that",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 1100
+            },
+            {
+              "endByte": 1139,
+              "english": "\u201cclassification.IsIdentityBreaking",
+              "lean": "classification.IsIdentityBreaking",
+              "role": "relation",
+              "startByte": 1106
+            },
+            {
+              "endByte": 1139,
+              "english": "(IsIdentityBreaking is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1139
+            },
+            {
+              "endByte": 1139,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 1139
+            },
+            {
+              "endByte": 1154,
+              "english": "transformation\u201d",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 1140
+            },
+            {
+              "endByte": 1158,
+              "english": "and",
+              "lean": "\u2227",
+              "role": "symbol",
+              "startByte": 1155
+            },
+            {
+              "endByte": 1172,
+              "english": "\u201cdynamics.step",
+              "lean": "dynamics.step",
+              "role": "relation",
+              "startByte": 1159
+            },
+            {
+              "endByte": 1172,
+              "english": "(step is a field of dynamics, which is of the type Dynamics)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1172
+            },
+            {
+              "endByte": 1172,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 1172
+            },
+            {
+              "endByte": 1187,
+              "english": "transformation,",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 1173
+            },
+            {
+              "endByte": 1189,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 1188
+            },
+            {
+              "endByte": 1191,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 1190
+            }
+          ],
+          "english": "Classification.breakingStep classification dynamics is defined as the function that takes x and y and returns there exists (at least one) transformation such that \u201cclassification.IsIdentityBreaking (IsIdentityBreaking is a definition applied to classification, which is of the type Classification) holds for transformation\u201d and \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for transformation, x and y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 949,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C.",
+        "transformation is of the type T."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.identityRel",
+      "source": "SE/Persistence/Relation/Equivalence.lean",
+      "description": "The identity relation ~_P of classification on dynamics: the equivalence relation generated by the identity-preserving steps.",
+      "dots": [
+        {
+          "lean": "Classification.identityRel",
+          "name": "identityRel",
+          "owner": "Classification",
+          "startByte": 978,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.preservingStep",
+          "name": "preservingStep",
+          "owner": "classification",
+          "startByte": 1106,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.identityRel (identityRel is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. Classification.identityRel classification dynamics is of the type binary relation on C. Classification.identityRel classification dynamics is defined as Generated (classification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) dynamics).",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.identityRel (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  Generated (classification.preservingStep dynamics)",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 977,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 974
+            },
+            {
+              "endByte": 1004,
+              "english": "Classification.identityRel",
+              "lean": "Classification.identityRel",
+              "role": "name",
+              "startByte": 978
+            },
+            {
+              "endByte": 1004,
+              "english": "(identityRel is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1004
+            }
+          ],
+          "english": "Define the custom name Classification.identityRel (identityRel is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1006,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1005
+            },
+            {
+              "endByte": 1020,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 1006
+            },
+            {
+              "endByte": 1022,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1021
+            },
+            {
+              "endByte": 1039,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 1023
+            },
+            {
+              "endByte": 1040,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1039
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1046,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1045
+            },
+            {
+              "endByte": 1054,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 1046
+            },
+            {
+              "endByte": 1056,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1055
+            },
+            {
+              "endByte": 1069,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 1057
+            },
+            {
+              "endByte": 1070,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1069
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1004,
+              "english": "Classification.identityRel classification dynamics",
+              "lean": "Classification.identityRel",
+              "role": "applied",
+              "startByte": 978
+            },
+            {
+              "endByte": 1072,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1071
+            },
+            {
+              "endByte": 1089,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 1073
+            }
+          ],
+          "english": "Classification.identityRel classification dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1004,
+              "english": "Classification.identityRel classification dynamics",
+              "lean": "Classification.identityRel",
+              "role": "applied",
+              "startByte": 978
+            },
+            {
+              "endByte": 1092,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1090
+            },
+            {
+              "endByte": 1135,
+              "english": "Generated (classification.preservingStep",
+              "lean": "Generated (classification.preservingStep",
+              "role": "value",
+              "startByte": 1095
+            },
+            {
+              "endByte": 1135,
+              "english": "(preservingStep is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1135
+            },
+            {
+              "endByte": 1145,
+              "english": "dynamics)",
+              "lean": "dynamics)",
+              "role": "value",
+              "startByte": 1136
+            }
+          ],
+          "english": "Classification.identityRel classification dynamics is defined as Generated (classification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) dynamics).",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 974,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.Classification.Invariant",
+      "source": "SE/Persistence/Relation/Invariance.lean",
+      "description": "\u03c6 is a persistence invariant of classification on dynamics: for every x and y, if there is an identity-preserving step from x to y, then \u03c6 x if and only if \u03c6 y.",
+      "dots": [
+        {
+          "lean": "Classification.Invariant",
+          "name": "Invariant",
+          "owner": "Classification",
+          "startByte": 5345,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.preservingStep",
+          "name": "preservingStep",
+          "owner": "classification",
+          "startByte": 5475,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.Invariant (Invariant is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. \u03c6 is of the type predicate on C. Classification.Invariant classification dynamics \u03c6 is of the type Prop. Classification.Invariant classification dynamics \u03c6 is defined as for all x and y, \u201cclassification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d implies (\u201c\u03c6 holds for x\u201d if and only if \u201c\u03c6 holds for y\u201d).",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.Invariant (classification : Classification T) (dynamics : Dynamics T C)\n    (\u03c6 : C \u2192 Prop) : Prop :=\n  \u2200 x y, classification.preservingStep dynamics x y \u2192 (\u03c6 x \u2194 \u03c6 y)",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 5344,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 5341
+            },
+            {
+              "endByte": 5369,
+              "english": "Classification.Invariant",
+              "lean": "Classification.Invariant",
+              "role": "name",
+              "startByte": 5345
+            },
+            {
+              "endByte": 5369,
+              "english": "(Invariant is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 5369
+            }
+          ],
+          "english": "Define the custom name Classification.Invariant (Invariant is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 5371,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 5370
+            },
+            {
+              "endByte": 5385,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 5371
+            },
+            {
+              "endByte": 5387,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 5386
+            },
+            {
+              "endByte": 5404,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 5388
+            },
+            {
+              "endByte": 5405,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 5404
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 5407,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 5406
+            },
+            {
+              "endByte": 5415,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 5407
+            },
+            {
+              "endByte": 5417,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 5416
+            },
+            {
+              "endByte": 5430,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 5418
+            },
+            {
+              "endByte": 5431,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 5430
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 5437,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 5436
+            },
+            {
+              "endByte": 5439,
+              "english": "\u03c6",
+              "lean": "\u03c6",
+              "role": "parameter",
+              "startByte": 5437
+            },
+            {
+              "endByte": 5441,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 5440
+            },
+            {
+              "endByte": 5452,
+              "english": "predicate on C",
+              "lean": "C \u2192 Prop",
+              "role": "type",
+              "startByte": 5442
+            },
+            {
+              "endByte": 5453,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 5452
+            }
+          ],
+          "english": "\u03c6 is of the type predicate on C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 5369,
+              "english": "Classification.Invariant classification dynamics \u03c6",
+              "lean": "Classification.Invariant",
+              "role": "applied",
+              "startByte": 5345
+            },
+            {
+              "endByte": 5455,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 5454
+            },
+            {
+              "endByte": 5460,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 5456
+            }
+          ],
+          "english": "Classification.Invariant classification dynamics \u03c6 is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 5369,
+              "english": "Classification.Invariant classification dynamics \u03c6",
+              "lean": "Classification.Invariant",
+              "role": "applied",
+              "startByte": 5345
+            },
+            {
+              "endByte": 5463,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 5461
+            },
+            {
+              "endByte": 5469,
+              "english": "for all",
+              "lean": "\u2200",
+              "role": "symbol",
+              "startByte": 5466
+            },
+            {
+              "endByte": 5471,
+              "english": "x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 5470
+            },
+            {
+              "endByte": 5473,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 5472
+            },
+            {
+              "endByte": 5474,
+              "english": ",",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 5473
+            },
+            {
+              "endByte": 5504,
+              "english": "\u201cclassification.preservingStep",
+              "lean": "classification.preservingStep",
+              "role": "relation",
+              "startByte": 5475
+            },
+            {
+              "endByte": 5504,
+              "english": "(preservingStep is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 5504
+            },
+            {
+              "endByte": 5504,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 5504
+            },
+            {
+              "endByte": 5513,
+              "english": "dynamics,",
+              "lean": "dynamics",
+              "role": "argument",
+              "startByte": 5505
+            },
+            {
+              "endByte": 5515,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 5514
+            },
+            {
+              "endByte": 5517,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 5516
+            },
+            {
+              "endByte": 5521,
+              "english": "implies",
+              "lean": "\u2192",
+              "role": "symbol",
+              "startByte": 5518
+            },
+            {
+              "endByte": 5523,
+              "english": "(",
+              "lean": "(",
+              "role": "symbol",
+              "startByte": 5522
+            },
+            {
+              "endByte": 5525,
+              "english": "\u201c\u03c6 holds for",
+              "lean": "\u03c6",
+              "role": "relation",
+              "startByte": 5523
+            },
+            {
+              "endByte": 5527,
+              "english": "x\u201d",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 5526
+            },
+            {
+              "endByte": 5531,
+              "english": "if and only if",
+              "lean": "\u2194",
+              "role": "symbol",
+              "startByte": 5528
+            },
+            {
+              "endByte": 5534,
+              "english": "\u201c\u03c6 holds for",
+              "lean": "\u03c6",
+              "role": "relation",
+              "startByte": 5532
+            },
+            {
+              "endByte": 5536,
+              "english": "y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 5535
+            },
+            {
+              "endByte": 5537,
+              "english": ")",
+              "lean": ")",
+              "role": "symbol",
+              "startByte": 5536
+            }
+          ],
+          "english": "Classification.Invariant classification dynamics \u03c6 is defined as for all x and y, \u201cclassification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) holds for dynamics, x and y\u201d implies (\u201c\u03c6 holds for x\u201d if and only if \u201c\u03c6 holds for y\u201d).",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 5341,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.NonCollapsing",
+      "source": "SE/Persistence/Relation/NonCollapse.lean",
+      "description": "classification and classification' are non-collapsing on dynamics: it is not the case that their identity relations on dynamics are equal.",
+      "dots": [
+        {
+          "lean": "Classification.NonCollapsing",
+          "name": "NonCollapsing",
+          "owner": "Classification",
+          "startByte": 1405,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.identityRel",
+          "name": "identityRel",
+          "owner": "classification",
+          "startByte": 1528,
+          "type": "Classification",
+          "use": "definition"
+        },
+        {
+          "input": 1,
+          "lean": "classification'.identityRel",
+          "name": "identityRel",
+          "owner": "classification'",
+          "startByte": 1568,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.NonCollapsing (NonCollapsing is a name within the Classification namespace). dynamics is of the type Dynamics T C. Each of classification and classification' is of the type Classification T. Classification.NonCollapsing dynamics classification classification' is of the type Prop. Classification.NonCollapsing dynamics classification classification' is defined as \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) dynamics is not equal to classification'.identityRel (identityRel is a definition applied to classification', which is of the type Classification) dynamics\u201d.",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.NonCollapsing (dynamics : Dynamics T C)\n    (classification classification' : Classification T) : Prop :=\n  classification.identityRel dynamics \u2260 classification'.identityRel dynamics",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 1404,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 1401
+            },
+            {
+              "endByte": 1433,
+              "english": "Classification.NonCollapsing",
+              "lean": "Classification.NonCollapsing",
+              "role": "name",
+              "startByte": 1405
+            },
+            {
+              "endByte": 1433,
+              "english": "(NonCollapsing is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1433
+            }
+          ],
+          "english": "Define the custom name Classification.NonCollapsing (NonCollapsing is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1435,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1434
+            },
+            {
+              "endByte": 1443,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 1435
+            },
+            {
+              "endByte": 1445,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1444
+            },
+            {
+              "endByte": 1458,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 1446
+            },
+            {
+              "endByte": 1459,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1458
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1465,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1464
+            },
+            {
+              "endByte": 1479,
+              "english": "Each of classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 1465
+            },
+            {
+              "endByte": 1495,
+              "english": "and classification'",
+              "lean": "classification'",
+              "role": "parameter",
+              "startByte": 1480
+            },
+            {
+              "endByte": 1497,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1496
+            },
+            {
+              "endByte": 1514,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 1498
+            },
+            {
+              "endByte": 1515,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1514
+            }
+          ],
+          "english": "Each of classification and classification' is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1433,
+              "english": "Classification.NonCollapsing dynamics classification classification'",
+              "lean": "Classification.NonCollapsing",
+              "role": "applied",
+              "startByte": 1405
+            },
+            {
+              "endByte": 1517,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1516
+            },
+            {
+              "endByte": 1522,
+              "english": "Prop",
+              "lean": "Prop",
+              "role": "type",
+              "startByte": 1518
+            }
+          ],
+          "english": "Classification.NonCollapsing dynamics classification classification' is of the type Prop.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1433,
+              "english": "Classification.NonCollapsing dynamics classification classification'",
+              "lean": "Classification.NonCollapsing",
+              "role": "applied",
+              "startByte": 1405
+            },
+            {
+              "endByte": 1525,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1523
+            },
+            {
+              "endByte": 1554,
+              "english": "\u201cclassification.identityRel",
+              "lean": "classification.identityRel",
+              "role": "value",
+              "startByte": 1528
+            },
+            {
+              "endByte": 1554,
+              "english": "(identityRel is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1554
+            },
+            {
+              "endByte": 1563,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "value",
+              "startByte": 1555
+            },
+            {
+              "endByte": 1567,
+              "english": "is not equal to",
+              "lean": "\u2260",
+              "role": "symbol",
+              "startByte": 1564
+            },
+            {
+              "endByte": 1595,
+              "english": "classification'.identityRel",
+              "lean": "classification'.identityRel",
+              "role": "value",
+              "startByte": 1568
+            },
+            {
+              "endByte": 1595,
+              "english": "(identityRel is a definition applied to classification', which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1595
+            },
+            {
+              "endByte": 1604,
+              "english": "dynamics\u201d",
+              "lean": "dynamics",
+              "role": "value",
+              "startByte": 1596
+            }
+          ],
+          "english": "Classification.NonCollapsing dynamics classification classification' is defined as \u201cclassification.identityRel (identityRel is a definition applied to classification, which is of the type Classification) dynamics is not equal to classification'.identityRel (identityRel is a definition applied to classification', which is of the type Classification) dynamics\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 1401,
+      "status": "reading",
+      "workedOut": []
+    },
+    {
+      "name": "SE.Persistence.Classification.preservingStep",
+      "source": "SE/Persistence/Relation/Survival.lean",
+      "description": "preservingStep x y: there exists at least one transformation that is identity-preserving under classification and such that dynamics relates x to y by one step of it.",
+      "dots": [
+        {
+          "lean": "Classification.preservingStep",
+          "name": "preservingStep",
+          "owner": "Classification",
+          "startByte": 954,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.IsIdentityPreserving",
+          "name": "IsIdentityPreserving",
+          "owner": "classification",
+          "startByte": 1109,
+          "type": "Classification",
+          "use": "definition"
+        },
+        {
+          "input": 1,
+          "lean": "dynamics.step",
+          "name": "step",
+          "owner": "dynamics",
+          "startByte": 1164,
+          "type": "Dynamics",
+          "use": "field"
+        }
+      ],
+      "english": "Define the custom name Classification.preservingStep (preservingStep is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. Classification.preservingStep classification dynamics is of the type binary relation on C. Classification.preservingStep classification dynamics is defined as the function that takes x and y and returns there exists (at least one) transformation such that \u201cclassification.IsIdentityPreserving (IsIdentityPreserving is a definition applied to classification, which is of the type Classification) holds for transformation\u201d and \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for transformation, x and y\u201d.",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.preservingStep (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 transformation,\n    classification.IsIdentityPreserving transformation \u2227 dynamics.step transformation x y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 953,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 950
+            },
+            {
+              "endByte": 983,
+              "english": "Classification.preservingStep",
+              "lean": "Classification.preservingStep",
+              "role": "name",
+              "startByte": 954
+            },
+            {
+              "endByte": 983,
+              "english": "(preservingStep is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 983
+            }
+          ],
+          "english": "Define the custom name Classification.preservingStep (preservingStep is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 985,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 984
+            },
+            {
+              "endByte": 999,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 985
+            },
+            {
+              "endByte": 1001,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1000
+            },
+            {
+              "endByte": 1018,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 1002
+            },
+            {
+              "endByte": 1019,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1018
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1025,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1024
+            },
+            {
+              "endByte": 1033,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 1025
+            },
+            {
+              "endByte": 1035,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1034
+            },
+            {
+              "endByte": 1048,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 1036
+            },
+            {
+              "endByte": 1049,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1048
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 983,
+              "english": "Classification.preservingStep classification dynamics",
+              "lean": "Classification.preservingStep",
+              "role": "applied",
+              "startByte": 954
+            },
+            {
+              "endByte": 1051,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1050
+            },
+            {
+              "endByte": 1068,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 1052
+            }
+          ],
+          "english": "Classification.preservingStep classification dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 983,
+              "english": "Classification.preservingStep classification dynamics",
+              "lean": "Classification.preservingStep",
+              "role": "applied",
+              "startByte": 954
+            },
+            {
+              "endByte": 1071,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1069
+            },
+            {
+              "endByte": 1077,
+              "english": "the function that",
+              "lean": "fun",
+              "role": "symbol",
+              "startByte": 1074
+            },
+            {
+              "endByte": 1079,
+              "english": "takes x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 1078
+            },
+            {
+              "endByte": 1081,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 1080
+            },
+            {
+              "endByte": 1084,
+              "english": "and returns",
+              "lean": "=>",
+              "role": "symbol",
+              "startByte": 1082
+            },
+            {
+              "endByte": 1088,
+              "english": "there exists",
+              "lean": "\u2203",
+              "role": "symbol",
+              "startByte": 1085
+            },
+            {
+              "endByte": 1088,
+              "english": "(at least one)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1088
+            },
+            {
+              "endByte": 1103,
+              "english": "transformation",
+              "lean": "transformation",
+              "role": "binder",
+              "startByte": 1089
+            },
+            {
+              "endByte": 1104,
+              "english": "such that",
+              "lean": ",",
+              "role": "symbol",
+              "startByte": 1103
+            },
+            {
+              "endByte": 1144,
+              "english": "\u201cclassification.IsIdentityPreserving",
+              "lean": "classification.IsIdentityPreserving",
+              "role": "relation",
+              "startByte": 1109
+            },
+            {
+              "endByte": 1144,
+              "english": "(IsIdentityPreserving is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1144
+            },
+            {
+              "endByte": 1144,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 1144
+            },
+            {
+              "endByte": 1159,
+              "english": "transformation\u201d",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 1145
+            },
+            {
+              "endByte": 1163,
+              "english": "and",
+              "lean": "\u2227",
+              "role": "symbol",
+              "startByte": 1160
+            },
+            {
+              "endByte": 1177,
+              "english": "\u201cdynamics.step",
+              "lean": "dynamics.step",
+              "role": "relation",
+              "startByte": 1164
+            },
+            {
+              "endByte": 1177,
+              "english": "(step is a field of dynamics, which is of the type Dynamics)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1177
+            },
+            {
+              "endByte": 1177,
+              "english": "holds for",
+              "lean": "",
+              "role": "relation",
+              "startByte": 1177
+            },
+            {
+              "endByte": 1192,
+              "english": "transformation,",
+              "lean": "transformation",
+              "role": "argument",
+              "startByte": 1178
+            },
+            {
+              "endByte": 1194,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 1193
+            },
+            {
+              "endByte": 1196,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 1195
+            }
+          ],
+          "english": "Classification.preservingStep classification dynamics is defined as the function that takes x and y and returns there exists (at least one) transformation such that \u201cclassification.IsIdentityPreserving (IsIdentityPreserving is a definition applied to classification, which is of the type Classification) holds for transformation\u201d and \u201cdynamics.step (step is a field of dynamics, which is of the type Dynamics) holds for transformation, x and y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 950,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C.",
+        "transformation is of the type T."
+      ]
+    },
+    {
+      "name": "SE.Persistence.Classification.Survives",
+      "source": "SE/Persistence/Relation/Survival.lean",
+      "description": "Identity survives from x to y under classification on dynamics: y is reached from x by a finite chain of identity-preserving steps.",
+      "dots": [
+        {
+          "lean": "Classification.Survives",
+          "name": "Survives",
+          "owner": "Classification",
+          "startByte": 1384,
+          "use": "namespace"
+        },
+        {
+          "input": 1,
+          "lean": "classification.preservingStep",
+          "name": "preservingStep",
+          "owner": "classification",
+          "startByte": 1516,
+          "type": "Classification",
+          "use": "definition"
+        }
+      ],
+      "english": "Define the custom name Classification.Survives (Survives is a name within the Classification namespace). classification is of the type Classification T. dynamics is of the type Dynamics T C. Classification.Survives classification dynamics is of the type binary relation on C. Classification.Survives classification dynamics is defined as the function that takes x and y and returns \u201cReach (classification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) dynamics) holds for x and y\u201d.",
+      "implicit": [
+        "Each of T and C is of the type Type."
+      ],
+      "lean": "def Classification.Survives (classification : Classification T) (dynamics : Dynamics T C) :\n    C \u2192 C \u2192 Prop :=\n  fun x y => Reach (classification.preservingStep dynamics) x y",
+      "parts": [
+        {
+          "blocks": [
+            {
+              "endByte": 1383,
+              "english": "Define the custom name",
+              "lean": "def",
+              "role": "symbol",
+              "startByte": 1380
+            },
+            {
+              "endByte": 1407,
+              "english": "Classification.Survives",
+              "lean": "Classification.Survives",
+              "role": "name",
+              "startByte": 1384
+            },
+            {
+              "endByte": 1407,
+              "english": "(Survives is a name within the Classification namespace)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1407
+            }
+          ],
+          "english": "Define the custom name Classification.Survives (Survives is a name within the Classification namespace).",
+          "part": "name"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1409,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1408
+            },
+            {
+              "endByte": 1423,
+              "english": "classification",
+              "lean": "classification",
+              "role": "parameter",
+              "startByte": 1409
+            },
+            {
+              "endByte": 1425,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1424
+            },
+            {
+              "endByte": 1442,
+              "english": "Classification T",
+              "lean": "Classification T",
+              "role": "type",
+              "startByte": 1426
+            },
+            {
+              "endByte": 1443,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1442
+            }
+          ],
+          "english": "classification is of the type Classification T.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1445,
+              "english": "",
+              "lean": "(",
+              "role": "explicit",
+              "startByte": 1444
+            },
+            {
+              "endByte": 1453,
+              "english": "dynamics",
+              "lean": "dynamics",
+              "role": "parameter",
+              "startByte": 1445
+            },
+            {
+              "endByte": 1455,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1454
+            },
+            {
+              "endByte": 1468,
+              "english": "Dynamics T C",
+              "lean": "Dynamics T C",
+              "role": "type",
+              "startByte": 1456
+            },
+            {
+              "endByte": 1469,
+              "english": "",
+              "lean": ")",
+              "role": "explicit",
+              "startByte": 1468
+            }
+          ],
+          "english": "dynamics is of the type Dynamics T C.",
+          "part": "parameter"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1407,
+              "english": "Classification.Survives classification dynamics",
+              "lean": "Classification.Survives",
+              "role": "applied",
+              "startByte": 1384
+            },
+            {
+              "endByte": 1471,
+              "english": "is of the type",
+              "lean": ":",
+              "role": "symbol",
+              "startByte": 1470
+            },
+            {
+              "endByte": 1492,
+              "english": "binary relation on C",
+              "lean": "C \u2192 C \u2192 Prop",
+              "role": "type",
+              "startByte": 1476
+            }
+          ],
+          "english": "Classification.Survives classification dynamics is of the type binary relation on C.",
+          "part": "result type"
+        },
+        {
+          "blocks": [
+            {
+              "endByte": 1407,
+              "english": "Classification.Survives classification dynamics",
+              "lean": "Classification.Survives",
+              "role": "applied",
+              "startByte": 1384
+            },
+            {
+              "endByte": 1495,
+              "english": "is defined as",
+              "lean": ":=",
+              "role": "symbol",
+              "startByte": 1493
+            },
+            {
+              "endByte": 1501,
+              "english": "the function that",
+              "lean": "fun",
+              "role": "symbol",
+              "startByte": 1498
+            },
+            {
+              "endByte": 1503,
+              "english": "takes x",
+              "lean": "x",
+              "role": "binder",
+              "startByte": 1502
+            },
+            {
+              "endByte": 1505,
+              "english": "and y",
+              "lean": "y",
+              "role": "binder",
+              "startByte": 1504
+            },
+            {
+              "endByte": 1508,
+              "english": "and returns",
+              "lean": "=>",
+              "role": "symbol",
+              "startByte": 1506
+            },
+            {
+              "endByte": 1545,
+              "english": "\u201cReach (classification.preservingStep",
+              "lean": "Reach (classification.preservingStep",
+              "role": "relation",
+              "startByte": 1509
+            },
+            {
+              "endByte": 1545,
+              "english": "(preservingStep is a definition applied to classification, which is of the type Classification)",
+              "lean": "",
+              "role": "explanation",
+              "startByte": 1545
+            },
+            {
+              "endByte": 1555,
+              "english": "dynamics) holds for",
+              "lean": "dynamics)",
+              "role": "relation",
+              "startByte": 1546
+            },
+            {
+              "endByte": 1557,
+              "english": "x",
+              "lean": "x",
+              "role": "argument",
+              "startByte": 1556
+            },
+            {
+              "endByte": 1559,
+              "english": "and y\u201d",
+              "lean": "y",
+              "role": "argument",
+              "startByte": 1558
+            }
+          ],
+          "english": "Classification.Survives classification dynamics is defined as the function that takes x and y and returns \u201cReach (classification.preservingStep (preservingStep is a definition applied to classification, which is of the type Classification) dynamics) holds for x and y\u201d.",
+          "part": "definition"
+        }
+      ],
+      "sourceStartByte": 1380,
+      "status": "reading",
+      "workedOut": [
+        "Each of x and y is of the type C."
+      ]
+    },
+    {
       "name": "SE.Persistence.Admissible",
       "source": "SE/Persistence/Commitment/Consistency.lean",
       "description": "E is an admissible identity relation for same-commitments P and distinct-commitments D: an equivalence relation containing P and no pair of D.",
+      "dots": [],
       "english": "Define the custom name Admissible. Each of P, D and E is of the type binary relation on C. Admissible P D E is of the type Prop. Admissible P D E is defined as \u201cEquivalence holds for E\u201d and (for all x and y, \u201cP holds for x and y\u201d implies \u201cE holds for x and y\u201d) and (for all x and y, \u201cD holds for x and y\u201d implies it is not the case that \u201cE holds for x and y\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -433,6 +4848,7 @@
       "name": "SE.Persistence.Consistent",
       "source": "SE/Persistence/Commitment/Consistency.lean",
       "description": "P and D are consistent: no pair asserted distinct is in the equivalence relation generated by P. Generated P is symmetric, so this also controls D y x whenever D x y.",
+      "dots": [],
       "english": "Define the custom name Consistent. Each of P and D is of the type binary relation on C. Consistent P D is of the type Prop. Consistent P D is defined as for all x and y, \u201cD holds for x and y\u201d implies it is not the case that \u201cGenerated P holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -649,6 +5065,7 @@
       "name": "SE.Persistence.SymmStep",
       "source": "SE/Persistence/Commitment/Consistency.lean",
       "description": "One asserted pair of r, used in either direction.",
+      "dots": [],
       "english": "Define the custom name SymmStep. r is of the type binary relation on C. SymmStep r is of the type binary relation on C. SymmStep r is defined as the function that takes x and y and returns \u201cr holds for x and y\u201d or \u201cr holds for y and x\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -851,6 +5268,7 @@
       "name": "SE.Persistence.Extend",
       "source": "SE/Persistence/Commitment/Status.lean",
       "description": "P together with one further asserted pair (a, b).",
+      "dots": [],
       "english": "Define the custom name Extend. P is of the type binary relation on C. Each of a and b is of the type C. Extend P a b is of the type binary relation on C. Extend P a b is defined as the function that takes x and y and returns \u201cP holds for x and y\u201d or (\u201cx is equal to a\u201d and \u201cy is equal to b\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -1143,6 +5561,7 @@
       "name": "SE.Persistence.Required",
       "source": "SE/Persistence/Commitment/Status.lean",
       "description": "x and y are required to be identical: they are generated-identical.",
+      "dots": [],
       "english": "Define the custom name Required. P is of the type binary relation on C. Each of x and y is of the type C. Required P x y is of the type Prop. Required P x y is defined as \u201cGenerated P holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -1335,6 +5754,7 @@
       "name": "SE.Persistence.Forbidden",
       "source": "SE/Persistence/Commitment/Status.lean",
       "description": "x and y are forbidden to be identical: asserting them identical would generate identity between some pair asserted distinct.",
+      "dots": [],
       "english": "Define the custom name Forbidden. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. Forbidden P D x y is of the type Prop. Forbidden P D x y is defined as there exists (at least one) u and v such that \u201cD holds for u and v\u201d and \u201cGenerated (Extend P x y) holds for u and v\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -1599,6 +6019,7 @@
       "name": "SE.Persistence.Undetermined",
       "source": "SE/Persistence/Commitment/Status.lean",
       "description": "Neither required nor forbidden.",
+      "dots": [],
       "english": "Define the custom name Undetermined. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. Undetermined P D x y is of the type Prop. Undetermined P D x y is defined as it is not the case that \u201cRequired P holds for x and y\u201d and it is not the case that \u201cForbidden P D holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -1840,6 +6261,7 @@
       "name": "SE.Persistence.AdmitsClasses",
       "source": "SE/Persistence/Commitment/Cardinality.lean",
       "description": "The commitments (P, D) admit an identity assignment into at most k classes: a map into Fin k that agrees on P and differs on D.",
+      "dots": [],
       "english": "Define the custom name AdmitsClasses. Each of P and D is of the type binary relation on C. k is of the type Nat. AdmitsClasses P D k is of the type Prop. AdmitsClasses P D k is defined as there exists (at least one) f of the type \u201ctakes one value of type C and returns a value of type Fin k\u201d such that (for all x and y, \u201cP holds for x and y\u201d implies \u201cf x is equal to f y\u201d) and (for all x and y, \u201cD holds for x and y\u201d implies \u201cf x is not equal to f y\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -2258,6 +6680,7 @@
       "name": "SE.Persistence.Sep",
       "source": "SE/Persistence/Commitment/Cardinality.lean",
       "description": "y and z are separated by a distinction: some member of the class of y is asserted distinct from some member of the class of z.",
+      "dots": [],
       "english": "Define the custom name Sep. Each of P and D is of the type binary relation on C. Each of y and z is of the type C. Sep P D y z is of the type Prop. Sep P D y z is defined as there exists (at least one) u and v such that \u201cGenerated P holds for y and u\u201d and \u201cD holds for u and v\u201d and \u201cGenerated P holds for v and z\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -2550,6 +6973,7 @@
       "name": "SE.Persistence.GeneratedLE",
       "source": "SE/Persistence/Commitment/Compare.lean",
       "description": "The identity generated by P is contained in the identity generated by Q.",
+      "dots": [],
       "english": "Define the custom name GeneratedLE. Each of P and Q is of the type binary relation on C. GeneratedLE P Q is of the type Prop. GeneratedLE P Q is defined as for all x and y, \u201cGenerated P holds for x and y\u201d implies \u201cGenerated Q holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -2759,6 +7183,7 @@
       "name": "SE.Persistence.AtMostClasses",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "E has at most k classes: it is equality of values of some map into Fin k.",
+      "dots": [],
       "english": "Define the custom name AtMostClasses. k is of the type Nat. E is of the type binary relation on C. AtMostClasses k E is of the type Prop. AtMostClasses k E is defined as there exists (at least one) f of the type \u201ctakes one value of type C and returns a value of type Fin k\u201d such that for all x and y, \u201cE holds for x and y\u201d if and only if \u201cf x is equal to f y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -3058,6 +7483,7 @@
       "name": "SE.Persistence.AdmissibleUnder",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "An interpretation: admissible for (P, D) and satisfying the constraint \u0393.",
+      "dots": [],
       "english": "Define the custom name AdmissibleUnder. \u0393 is of the type predicate on binary relations on C. Each of P, D and E is of the type binary relation on C. AdmissibleUnder \u0393 P D E is of the type Prop. AdmissibleUnder \u0393 P D E is defined as \u201cAdmissible holds for P, D and E\u201d and \u201c\u0393 holds for E\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -3285,6 +7711,7 @@
       "name": "SE.Persistence.ForcedSame",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "Every interpretation under \u0393 identifies x and y.",
+      "dots": [],
       "english": "Define the custom name ForcedSame. \u0393 is of the type predicate on binary relations on C. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. ForcedSame \u0393 P D x y is of the type Prop. ForcedSame \u0393 P D x y is defined as for all E, \u201cAdmissibleUnder holds for \u0393, P, D and E\u201d implies \u201cE holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -3590,6 +8017,7 @@
       "name": "SE.Persistence.ForcedDistinct",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "Every interpretation under \u0393 separates x and y.",
+      "dots": [],
       "english": "Define the custom name ForcedDistinct. \u0393 is of the type predicate on binary relations on C. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. ForcedDistinct \u0393 P D x y is of the type Prop. ForcedDistinct \u0393 P D x y is defined as for all E, \u201cAdmissibleUnder holds for \u0393, P, D and E\u201d implies it is not the case that \u201cE holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -3902,6 +8330,7 @@
       "name": "SE.Persistence.OpenUnder",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "Some interpretation under \u0393 identifies x and y and some separates them.",
+      "dots": [],
       "english": "Define the custom name OpenUnder. \u0393 is of the type predicate on binary relations on C. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. OpenUnder \u0393 P D x y is of the type Prop. OpenUnder \u0393 P D x y is defined as (there exists (at least one) E such that \u201cAdmissibleUnder holds for \u0393, P, D and E\u201d and \u201cE holds for x and y\u201d) and (there exists (at least one) E such that \u201cAdmissibleUnder holds for \u0393, P, D and E\u201d and it is not the case that \u201cE holds for x and y\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -4347,6 +8776,7 @@
       "name": "SE.Persistence.pathDistinct",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "Distinct-commitments 0 \u2260 1 and 1 \u2260 2 on three states.",
+      "dots": [],
       "english": "Define the custom name pathDistinct. pathDistinct is of the type binary relation on Fin 3. pathDistinct is defined as the function that takes x and y and returns (\u201cx is equal to 0\u201d and \u201cy is equal to 1\u201d) or (\u201cx is equal to 1\u201d and \u201cy is equal to 2\u201d).",
       "implicit": [],
       "lean": "def pathDistinct : Fin 3 \u2192 Fin 3 \u2192 Prop :=\n  fun x y => (x = 0 \u2227 y = 1) \u2228 (x = 1 \u2227 y = 2)",
@@ -4590,6 +9020,7 @@
       "name": "SE.Persistence.noSame",
       "source": "SE/Persistence/Commitment/Interpretation.lean",
       "description": "No asserted-same pairs.",
+      "dots": [],
       "english": "Define the custom name noSame. noSame is of the type binary relation on Fin 3. noSame is defined as the function that ignores both inputs and returns False.",
       "implicit": [],
       "lean": "def noSame : Fin 3 \u2192 Fin 3 \u2192 Prop :=\n  fun _ _ => False",
@@ -4698,6 +9129,7 @@
       "name": "SE.Persistence.SeparatedBy",
       "source": "SE/Persistence/Commitment/Observed.lean",
       "description": "The pairs separated by a presentation, read as distinct-commitments.",
+      "dots": [],
       "english": "Define the custom name SeparatedBy. \u03c0 is of the type \u201ctakes one value of type C and returns a value of type O\u201d. SeparatedBy \u03c0 is of the type binary relation on C. SeparatedBy \u03c0 is defined as the function that takes x and y and returns \u201c\u03c0 x is not equal to \u03c0 y\u201d.",
       "implicit": [
         "Each of C and O is of the type Type."
@@ -4886,6 +9318,7 @@
       "name": "SE.Persistence.TransferredDistinct",
       "source": "SE/Persistence/Commitment/Closure.lean",
       "description": "x and y are a transferred distinction: some pair (u, v) is asserted distinct, and x is generated-identical to one of u, v while y is generated-identical to the other. The part of the commitment closure that must be distinct.",
+      "dots": [],
       "english": "Define the custom name TransferredDistinct. Each of P and D is of the type binary relation on C. Each of x and y is of the type C. TransferredDistinct P D x y is of the type Prop. TransferredDistinct P D x y is defined as there exists (at least one) u and v such that \u201cD holds for u and v\u201d and ((\u201cGenerated P holds for x and u\u201d and \u201cGenerated P holds for v and y\u201d) or (\u201cGenerated P holds for y and u\u201d and \u201cGenerated P holds for v and x\u201d)).",
       "implicit": [
         "C is of the type Type."
@@ -5276,6 +9709,7 @@
       "name": "SE.Persistence.Contradicted",
       "source": "SE/Persistence/Commitment/Closure.lean",
       "description": "The generated class of x is contradicted: it contains a pair asserted distinct. A local account of where a contradiction among commitments lies.",
+      "dots": [],
       "english": "Define the custom name Contradicted. Each of P and D is of the type binary relation on C. x is of the type C. Contradicted P D x is of the type Prop. Contradicted P D x is defined as there exists (at least one) u and v such that \u201cD holds for u and v\u201d and \u201cGenerated P holds for u and v\u201d and \u201cGenerated P holds for x and u\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -5561,6 +9995,7 @@
       "name": "SE.Persistence.Joins",
       "source": "SE/Persistence/Commitment/Addition.lean",
       "description": "The pair (u, v) joins the classes of x and y: one of u, v is generated-identical to x and the other to y.",
+      "dots": [],
       "english": "Define the custom name Joins. P is of the type binary relation on C. Each of x, y, u and v is of the type C. Joins P x y u v is of the type Prop. Joins P x y u v is defined as (\u201cGenerated P holds for x and u\u201d and \u201cGenerated P holds for v and y\u201d) or (\u201cGenerated P holds for y and u\u201d and \u201cGenerated P holds for v and x\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -5879,6 +10314,7 @@
       "name": "SE.Persistence.CarriesDistinction",
       "source": "SE/Persistence/Commitment/Addition.lean",
       "description": "The link (u, v) carries a distinction between x and y: one endpoint of the link is generated-identical to one of x, y, and the other endpoint is a transferred distinction from the other.",
+      "dots": [],
       "english": "Define the custom name CarriesDistinction. Each of P and D is of the type binary relation on C. Each of x, y, u and v is of the type C. CarriesDistinction P D x y u v is of the type Prop. CarriesDistinction P D x y u v is defined as (\u201cGenerated P holds for x and u\u201d and \u201cTransferredDistinct P D holds for v and y\u201d) or (\u201cGenerated P holds for x and v\u201d and \u201cTransferredDistinct P D holds for u and y\u201d) or (\u201cGenerated P holds for y and u\u201d and \u201cTransferredDistinct P D holds for v and x\u201d) or (\u201cGenerated P holds for y and v\u201d and \u201cTransferredDistinct P D holds for u and x\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -6344,6 +10780,7 @@
       "name": "SE.Persistence.SameAnswers",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "E and E' answer every query of S the same way.",
+      "dots": [],
       "english": "Define the custom name SameAnswers. Each of S, E and E' is of the type binary relation on C. SameAnswers S E E' is of the type Prop. SameAnswers S E E' is defined as for all u and v, \u201cS holds for u and v\u201d implies (\u201cE holds for u and v\u201d if and only if \u201cE' holds for u and v\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -6602,6 +11039,7 @@
       "name": "SE.Persistence.SettledByAnswers",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "The answers of E to the queries S settle whether x ~ y: every admissible relation giving the same answers agrees with E on the pair.",
+      "dots": [],
       "english": "Define the custom name SettledByAnswers. Adm is of the type predicate on binary relations on C. Each of S and E is of the type binary relation on C. Each of x and y is of the type C. SettledByAnswers Adm S E x y is of the type Prop. SettledByAnswers Adm S E x y is defined as for all E', \u201cAdm holds for E'\u201d implies [\u201cSameAnswers holds for S, E and E'\u201d implies (\u201cE holds for x and y\u201d if and only if \u201cE' holds for x and y\u201d)].",
       "implicit": [
         "C is of the type Type."
@@ -6977,6 +11415,7 @@
       "name": "SE.Persistence.MaySettle",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "The queries S may settle whether x ~ y: the answers of some admissible relation do.",
+      "dots": [],
       "english": "Define the custom name MaySettle. Adm is of the type predicate on binary relations on C. S is of the type binary relation on C. Each of x and y is of the type C. MaySettle Adm S x y is of the type Prop. MaySettle Adm S x y is defined as there exists (at least one) E such that \u201cAdm holds for E\u201d and \u201cSettledByAnswers Adm S E holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -7261,6 +11700,7 @@
       "name": "SE.Persistence.GuaranteesSettlement",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "The queries S guarantee settlement of whether x ~ y: the answers of every admissible relation settle it. This holds vacuously when no relation is admissible.",
+      "dots": [],
       "english": "Define the custom name GuaranteesSettlement. Adm is of the type predicate on binary relations on C. S is of the type binary relation on C. Each of x and y is of the type C. GuaranteesSettlement Adm S x y is of the type Prop. GuaranteesSettlement Adm S x y is defined as for all E, \u201cAdm holds for E\u201d implies \u201cSettledByAnswers Adm S E holds for x and y\u201d.",
       "implicit": [
         "C is of the type Type."
@@ -7538,6 +11978,7 @@
       "name": "SE.Persistence.AnsweredSame",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "P together with the queries E answers \"same\".",
+      "dots": [],
       "english": "Define the custom name AnsweredSame. Each of P, S and E is of the type binary relation on C. AnsweredSame P S E is of the type binary relation on C. AnsweredSame P S E is defined as the function that takes u and v and returns \u201cP holds for u and v\u201d or (\u201cS holds for u and v\u201d and \u201cE holds for u and v\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -7796,6 +12237,7 @@
       "name": "SE.Persistence.AnsweredDistinct",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "D together with the queries E answers \"distinct\".",
+      "dots": [],
       "english": "Define the custom name AnsweredDistinct. Each of D, S and E is of the type binary relation on C. AnsweredDistinct D S E is of the type binary relation on C. AnsweredDistinct D S E is defined as the function that takes u and v and returns \u201cD holds for u and v\u201d or (\u201cS holds for u and v\u201d and it is not the case that \u201cE holds for u and v\u201d).",
       "implicit": [
         "C is of the type Type."
@@ -8061,6 +12503,7 @@
       "name": "SE.Persistence.throughTwo",
       "source": "SE/Persistence/Commitment/Query.lean",
       "description": "The two queries (0, 2) and (2, 1) on three states: the pair (0, 1) asked indirectly.",
+      "dots": [],
       "english": "Define the custom name throughTwo. throughTwo is of the type binary relation on Fin 3. throughTwo is defined as the function that takes u and v and returns (\u201cu is equal to 0\u201d and \u201cv is equal to 2\u201d) or (\u201cu is equal to 2\u201d and \u201cv is equal to 1\u201d).",
       "implicit": [],
       "lean": "def throughTwo : Fin 3 \u2192 Fin 3 \u2192 Prop :=\n  fun u v => (u = 0 \u2227 v = 2) \u2228 (u = 2 \u2227 v = 1)",
@@ -8311,38 +12754,6 @@
       "status": "unread"
     },
     {
-      "name": "SE.Persistence.Classification.Applicable",
-      "source": "SE/Persistence/Domain/Classification.lean",
-      "description": "transformation is applicable under classification.",
-      "lean": "def Classification.Applicable (classification : Classification T) (transformation : T) :\n    Prop :=\n  classification.pattern transformation \u2260 none",
-      "reason": "No approved reading for the dot in classification.pattern",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.IsIdentityPreserving",
-      "source": "SE/Persistence/Domain/Classification.lean",
-      "description": "transformation is applicable and identity-preserving under classification.",
-      "lean": "def Classification.IsIdentityPreserving (classification : Classification T)\n    (transformation : T) : Prop :=\n  classification.pattern transformation = some ClassificationValue.prs",
-      "reason": "No approved reading for the dot in classification.pattern",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.IsIdentityBreaking",
-      "source": "SE/Persistence/Domain/Classification.lean",
-      "description": "transformation is applicable and identity-breaking under classification.",
-      "lean": "def Classification.IsIdentityBreaking (classification : Classification T)\n    (transformation : T) : Prop :=\n  classification.pattern transformation = some ClassificationValue.brk",
-      "reason": "No approved reading for the dot in classification.pattern",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.WellFormed",
-      "source": "SE/Persistence/Domain/Classification.lean",
-      "description": "For every transformation, if it is in the declared persistence set of classification, then it is identity-preserving under classification.",
-      "lean": "def Classification.WellFormed (classification : Classification T) : Prop :=\n  \u2200 transformation,\n    classification.persist transformation \u2192\n      classification.IsIdentityPreserving transformation",
-      "reason": "No approved reading for the dot in classification.IsIdentityPreserving",
-      "status": "unread"
-    },
-    {
       "name": "SE.Persistence.referenceClassificationValues",
       "source": "SE/Persistence/Registry.lean",
       "description": "All classification values in canonical reference order.",
@@ -8364,22 +12775,6 @@
       "description": "The predicates a presentation can express: those of the form P (\u03c0 x).",
       "lean": "def presentable (\u03c0 : C \u2192 O) : Set (C \u2192 Prop) :=\n  {\u03c6 | \u2203 P : O \u2192 Prop, \u2200 x, \u03c6 x \u2194 P (\u03c0 x)}",
       "reason": "The definition does not give a proposition",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.PresentationSound",
-      "source": "SE/Persistence/Relation/Observability.lean",
-      "description": "\u03c0 is sound for classification on dynamics: for every x and y, if x and y are identity-related, then \u03c0 x = \u03c0 y.",
-      "lean": "def Classification.PresentationSound (classification : Classification T)\n    (dynamics : Dynamics T C) (\u03c0 : C \u2192 O) : Prop :=\n  \u2200 x y, classification.identityRel dynamics x y \u2192 \u03c0 x = \u03c0 y",
-      "reason": "No approved reading for the dot in classification.identityRel",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.PresentationComplete",
-      "source": "SE/Persistence/Relation/Observability.lean",
-      "description": "\u03c0 is complete for classification on dynamics: for every x and y, if \u03c0 x = \u03c0 y, then x and y are identity-related.",
-      "lean": "def Classification.PresentationComplete (classification : Classification T)\n    (dynamics : Dynamics T C) (\u03c0 : C \u2192 O) : Prop :=\n  \u2200 x y, \u03c0 x = \u03c0 y \u2192 classification.identityRel dynamics x y",
-      "reason": "No approved reading for the dot in classification.identityRel",
       "status": "unread"
     },
     {
@@ -8407,54 +12802,6 @@
       "status": "unread"
     },
     {
-      "name": "SE.Persistence.License.licensedStep",
-      "source": "SE/Persistence/Relation/License.lean",
-      "description": "The steps of the dynamics that the license licenses.",
-      "lean": "def License.licensedStep (L : License T C) (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 t, dynamics.step t x y \u2227 L.licensed t x y",
-      "reason": "No approved reading for the dot in L.licensed",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.License.identityRel",
-      "source": "SE/Persistence/Relation/License.lean",
-      "description": "The identity relation generated by the licensed steps.",
-      "lean": "def License.identityRel (L : License T C) (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  Generated (L.licensedStep dynamics)",
-      "reason": "No approved reading for the dot in L.licensedStep",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.License.OperatorLevelOn",
-      "source": "SE/Persistence/Relation/License.lean",
-      "description": "A license is operator-level on a dynamics when any two steps of the same operator are either both licensed or both not.",
-      "lean": "def License.OperatorLevelOn (L : License T C) (dynamics : Dynamics T C) : Prop :=\n  \u2200 t x y x' y', dynamics.step t x y \u2192 dynamics.step t x' y' \u2192\n    (L.licensed t x y \u2194 L.licensed t x' y')",
-      "reason": "No approved reading for the dot in L.licensed",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.breakingStep",
-      "source": "SE/Persistence/Relation/Breakage.lean",
-      "description": "breakingStep x y: there exists at least one transformation that is identity-breaking under classification and such that dynamics relates x to y by one step of it.",
-      "lean": "def Classification.breakingStep (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 transformation,\n    classification.IsIdentityBreaking transformation \u2227 dynamics.step transformation x y",
-      "reason": "No approved reading for the dot in dynamics.step",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.identityRel",
-      "source": "SE/Persistence/Relation/Equivalence.lean",
-      "description": "The identity relation ~_P of classification on dynamics: the equivalence relation generated by the identity-preserving steps.",
-      "lean": "def Classification.identityRel (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  Generated (classification.preservingStep dynamics)",
-      "reason": "No approved reading for the dot in classification.preservingStep",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.Invariant",
-      "source": "SE/Persistence/Relation/Invariance.lean",
-      "description": "\u03c6 is a persistence invariant of classification on dynamics: for every x and y, if there is an identity-preserving step from x to y, then \u03c6 x if and only if \u03c6 y.",
-      "lean": "def Classification.Invariant (classification : Classification T) (dynamics : Dynamics T C)\n    (\u03c6 : C \u2192 Prop) : Prop :=\n  \u2200 x y, classification.preservingStep dynamics x y \u2192 (\u03c6 x \u2194 \u03c6 y)",
-      "reason": "No approved reading for the dot in classification.preservingStep",
-      "status": "unread"
-    },
-    {
       "name": "SE.Persistence.relationInvariants",
       "source": "SE/Persistence/Relation/Invariance.lean",
       "description": "All predicates constant along the steps of a relation.",
@@ -8468,30 +12815,6 @@
       "description": "Agreement on every observable in a family; no basis semantics is assumed.",
       "lean": "def observationalEquivalence (\u03a6 : Set (C \u2192 Prop)) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2200 \u03c6 \u2208 \u03a6, \u03c6 x \u2194 \u03c6 y",
       "reason": "No approved reading for the value C \u2192 Prop",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.NonCollapsing",
-      "source": "SE/Persistence/Relation/NonCollapse.lean",
-      "description": "classification and classification' are non-collapsing on dynamics: it is not the case that their identity relations on dynamics are equal.",
-      "lean": "def Classification.NonCollapsing (dynamics : Dynamics T C)\n    (classification classification' : Classification T) : Prop :=\n  classification.identityRel dynamics \u2260 classification'.identityRel dynamics",
-      "reason": "No approved reading for the dot in classification.identityRel",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.preservingStep",
-      "source": "SE/Persistence/Relation/Survival.lean",
-      "description": "preservingStep x y: there exists at least one transformation that is identity-preserving under classification and such that dynamics relates x to y by one step of it.",
-      "lean": "def Classification.preservingStep (classification : Classification T)\n    (dynamics : Dynamics T C) : C \u2192 C \u2192 Prop :=\n  fun x y => \u2203 transformation,\n    classification.IsIdentityPreserving transformation \u2227 dynamics.step transformation x y",
-      "reason": "No approved reading for the dot in dynamics.step",
-      "status": "unread"
-    },
-    {
-      "name": "SE.Persistence.Classification.Survives",
-      "source": "SE/Persistence/Relation/Survival.lean",
-      "description": "Identity survives from x to y under classification on dynamics: y is reached from x by a finite chain of identity-preserving steps.",
-      "lean": "def Classification.Survives (classification : Classification T) (dynamics : Dynamics T C) :\n    C \u2192 C \u2192 Prop :=\n  fun x y => Reach (classification.preservingStep dynamics) x y",
-      "reason": "No approved reading for the dot in classification.preservingStep",
       "status": "unread"
     }
   ]

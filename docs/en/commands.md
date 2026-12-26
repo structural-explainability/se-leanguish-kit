@@ -25,6 +25,7 @@ The JSON has three lists.
 - `vocabulary` explains each term that the readings use.
 - `readings` has each definition's Lean, English reading, and description.
   Its `parts` separate the name, parameters, result type, and definition.
+  `dots` has what Lean resolved for each name with a dot.
   `implicit` and `workedOut` have types that the definition does not state.
 - `unread` has the definitions that could not be read, with the reason for each.
 

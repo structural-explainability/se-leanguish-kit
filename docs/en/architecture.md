@@ -58,7 +58,7 @@ It does not change the meaning of the Lean, in which every input is a value.
 - `Generated P x y` reads “Generated P holds for x and y”.
   `P` is a relation, and `x` and `y` are ordinary values.
 - Functions and relations stay with the name when they all come first
-  and the declaration names either those inputs or all of its inputs.
+  and the declaration names those inputs.
 - Otherwise, every input follows “holds for”.
   `Admissible P D E` reads “Admissible holds for P, D and E”.
 - The convention uses the types in the declaration.
@@ -68,6 +68,30 @@ It does not change the meaning of the Lean, in which every input is a value.
 
 The place of the colon in a declaration does not determine
 how many inputs a relation has.
+
+## Names with a dot
+
+A name with a dot appears as written, just as other names do.
+An explanatory parenthetical follows its first use in a definition.
+
+| Use          | Lean                         | Explanation                                                                                       |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `field`      | `dynamics.step`              | (step is a field of dynamics, which is of the type Dynamics)                                      |
+| `definition` | `classification.identityRel` | (identityRel is a definition applied to classification, which is of the type Classification)      |
+| `namespace`  | `ClassificationValue.prs`    | (prs is a name within the ClassificationValue namespace)                                          |
+
+The use comes from what Lean resolved. It does not come from spelling or capitalization.
+
+- If Lean recorded a value before the dot, the use is `field` or `definition`.
+  Otherwise, the whole is a full name.
+- Lean puts the value before the dot into the first explicit input of its type,
+  which need not be the first input.
+  The export records the place of that input,
+  and the reading lists only the inputs that are written after the name.
+- A name with more than one dot that begins with a value is not read.
+- A name after a value that is neither a field nor a definition is not read.
+
+In the export, `dots` lists each name with a dot and what Lean resolved for it.
 
 ## Reading tables
 
