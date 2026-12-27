@@ -104,4 +104,32 @@ Explanatory parentheticals are included.
 A future enhancement can add a compact mode that omits them.
 Learning mode, which includes them, is the default.
 
+---
+
+## LGK-D-0005: Keep the shared introduction and the theory map here
+
+### Date recorded
+
+2026-12-27
+
+### Decision
+
+Keep one introduction for all the theories in `docs/en/introduction.md`.
+Generate its map from each repository's `lakefile.toml` and `SE_MANIFEST.toml`.
+Keep each repository's own introduction and starting points
+in its `reference/leanguish.toml`.
+
+### Rationale
+
+Twelve copies of the same text would drift apart.
+What a theory depends on is already stated in its Lake file.
+What a theory is for, and what to read first, is stated nowhere else.
+
+### Consequences
+
+An arrow on the map is a Lean package dependency.
+A line marked “related” is a relationship that only the manifest declares.
+A weekly check reports a map that no longer matches the repositories.
+A renamed starting point stops the pages from being built until it is corrected.
+
 <!-- markdownlint-enable MD024 -->

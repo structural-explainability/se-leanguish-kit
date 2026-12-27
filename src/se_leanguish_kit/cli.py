@@ -7,7 +7,7 @@ import sys
 
 from se_theory_reference_kit.base.errors import ReferenceKitError
 
-from se_leanguish_kit import jigsaw, pages, repository
+from se_leanguish_kit import jigsaw, overview, pages, repository
 from se_leanguish_kit._version import __version__
 
 __all__ = ["main"]
@@ -38,6 +38,11 @@ def main() -> None:
         metavar="FOLDER",
         help="Write one page per Lean file to a folder, instead of the JSON",
     )
+    parser.add_argument(
+        "--scaffold",
+        action="store_true",
+        help=f"Create {overview.CONFIG.as_posix()} if it does not exist",
+    )
     args = parser.parse_args()
     if args.root is None:
         parser.print_help()
@@ -45,6 +50,10 @@ def main() -> None:
     if not args.root.is_dir():
         parser.error(f"Directory not found: {args.root}")
     try:
+        if args.scaffold:
+            path, created = overview.scaffold(args.root)
+            print(f"{'Created' if created else 'Kept the existing'} {path}")
+            return
         if args.pages:
             read, total = pages.write(args.root, args.pages)
             print(f"Read {read} of {total} names.", file=sys.stderr)

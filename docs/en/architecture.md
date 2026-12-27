@@ -61,6 +61,15 @@ A page keeps three sources apart.
 The links between names come from what Lean resolved.
 They do not come from spelling.
 
+The first page has more, and each part has its own source.
+
+| Part | Source |
+| --- | --- |
+| Introduction, starting points, highlights | `reference/leanguish.toml` |
+| Builds on | Packages of the same organization in `lakefile.toml` |
+| Related theories | Other semantic dependencies in `SE_MANIFEST.toml` |
+| Descriptions and readings | The same as on every page |
+
 ## Parentheses and brackets
 
 A reading uses three conventions.

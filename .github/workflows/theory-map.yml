@@ -1,0 +1,53 @@
+# ============================================================
+# .github/workflows/theory-map.yml (CUSTOM: se-leanguish-kit only)
+# ============================================================
+# Updated: 2026-12-27
+#
+# WHY: The theory map in docs/en/introduction.md is generated from twelve
+#      other repositories. Report when they change and the map does not.
+# HOW: To fix a failure, run this and commit the page:
+#
+#   uv run python tools/theory_map.py --write
+# ============================================================
+
+name: Check Theory Map
+
+on:
+  push:
+    branches: [main]
+    paths: # WHY: Other changes cannot affect the map.
+      - "docs/en/introduction.md"
+      - "src/se_leanguish_kit/overview.py"
+      - "tools/theory_map.py"
+      - ".github/workflows/theory-map.yml"
+  pull_request:
+  schedule:
+    - cron: "0 7 * * 1" # WHY: The theories change without a push to this repository.
+  workflow_dispatch: # WHY: Allow a check at any time.
+
+permissions:
+  contents: read # WHY: The check only reads public files.
+
+concurrency:
+  group: theory-map-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1" # WHY: Use the committed uv.lock without updating it.
+
+jobs:
+  theory-map:
+    name: compare the map with the theory repositories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: A1) Checkout repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # WHY: The check does not need Git credentials.
+
+      - name: A2) Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: B1) Check the theory map
+        run: uv run --no-default-groups python tools/theory_map.py

@@ -14,6 +14,12 @@ IsInTheCorrectPosition sunPiece ∧ IsInTheCorrectPosition housePiece
 The pointed top of a capital A helps us remember **and**.
 The joined proposition is True exactly when both quoted propositions are True.
 
+## Reading the theories
+
+[Introduction to the Theories](introduction.md) explains what the
+Structural Explainability theories investigate, how they depend on each other,
+and how to read their Leanguish pages.
+
 ## Using the kit
 
 - [Commands](commands.md)

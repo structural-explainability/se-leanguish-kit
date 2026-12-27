@@ -6,6 +6,7 @@ const main = document.getElementById("page");
 const root = main.dataset.root;
 const entries = LEANGUISH.entries;
 const here = main.dataset.source;
+const overview = LEANGUISH.overview;
 
 function el(tag, parent, text, className) {
   const node = document.createElement(tag);
@@ -146,8 +147,54 @@ for (const [name, entry] of Object.entries(entries)) {
   files.get(entry.source).push({ name, ...entry });
 }
 
+// REQ: The star is decoration. The words beside it carry the meaning.
+function mark(parent, name) {
+  const label = overview.start.includes(name) ? "Start here"
+    : overview.highlight.includes(name) ? "Highlighted" : "";
+  if (!label) return;
+  const note = el("span", parent, undefined, "mark");
+  el("span", note, "★", "star").setAttribute("aria-hidden", "true");
+  note.append(` ${label}`);
+}
+
+// Show one entry, closed. Opening it shows its sources.
+function listing(name) {
+  const entry = entries[name];
+  const details = el("details", main, undefined, "entry");
+  details.id = entry.short;
+  const summary = el("summary", details);
+  const label = el("span", summary, undefined, "label");
+  el("span", label, entry.short, "name");
+  mark(label, name);
+  el("span", summary, `${entry.kind} · ${entry.reading ? "reading" : "not yet available"}`, entry.reading ? "kind read" : "kind");
+  el("span", summary, entry.description, "about");
+  details.addEventListener("toggle", () => sources(details, name, []), { once: true });
+}
+
+function theories(heading, note, items) {
+  if (!items.length) return;
+  el("h2", main, heading);
+  el("p", main, note, "note");
+  const list = el("ul", main);
+  for (const item of items) el("a", el("li", list), item.title).href = item.url;
+}
+
 function contents() {
   el("h1", main, LEANGUISH.repository);
+  for (const text of overview.introduction) el("p", main, text, "introduction");
+  const guide = el("p", main);
+  el("a", guide, "Introduction to the theories and how to read these pages").href = overview.guide;
+  if (overview.start.length) {
+    el("h2", main, "Start here");
+    overview.start.forEach(listing);
+  }
+  if (overview.highlight.length) {
+    el("h2", main, "Also highlighted");
+    overview.highlight.forEach(listing);
+  }
+  theories("Builds on", "The Lean source depends on these theories.", overview.buildsOn);
+  theories("Related theories", "The repository manifest declares these. The Lean source does not depend on them.", overview.related);
+  el("h2", main, "Lean files");
   el("p", main, `${counts(Object.values(entries))}. Choose a Lean file to read.`);
   let folder;
   let list;
@@ -156,7 +203,7 @@ function contents() {
     const file = parts.pop();
     if (parts.join(" / ") !== folder) {
       folder = parts.join(" / ");
-      el("h2", main, folder || LEANGUISH.repository);
+      el("h3", main, folder || LEANGUISH.repository);
       list = el("ul", main, undefined, "files");
     }
     const line = el("li", list);
@@ -182,15 +229,7 @@ function file() {
   el("p", main, here.split("/").slice(0, -1).join(" / "), "path");
   el("h1", main, here.split("/").pop().replace(/\.lean$/, ""));
   el("p", main, `${counts(items)}, in the order of the Lean file. Open one, then follow any underlined name. Hide returns to the word you pressed.`);
-  for (const entry of items) {
-    const details = el("details", main, undefined, "entry");
-    details.id = entry.short;
-    const summary = el("summary", details);
-    el("span", summary, entry.short, "name");
-    el("span", summary, `${entry.kind} · ${entry.reading ? "reading" : "not yet available"}`, entry.reading ? "kind read" : "kind");
-    el("span", summary, entry.description, "about");
-    details.addEventListener("toggle", () => sources(details, entry.name, []), { once: true });
-  }
+  for (const entry of items) listing(entry.name);
   steps();
   const jump = () => {
     const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));

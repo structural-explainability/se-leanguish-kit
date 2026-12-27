@@ -12,6 +12,7 @@ from pathlib import Path
 import tomllib
 from typing import Any
 
+from se_leanguish_kit import overview
 from se_leanguish_kit.repository import CONFIG, listed, records
 
 __all__ = ["build", "write"]
@@ -47,14 +48,20 @@ def build(root: Path) -> dict[str, Any]:
     entries = list({e["name"]: e for e in reversed(listed(root))}.values())[::-1]
     names = {e["name"] for e in entries}
     prefix = shared_prefix(sorted(names))
+    with (root / CONFIG).open("rb") as source:
+        repository = tomllib.load(source)["repository"]
+    # WHY: Report a wrong name in the configuration before the slower Lean step.
+    about = overview.read(root, repository.get("organization", ""), names)
     items = [
         item(entry, record, names, prefix)
         for entry, record in zip(entries, records(root, entries), strict=True)
     ]
     items.sort(key=lambda i: (i["source"], i["line"], i["name"]))
-    with (root / CONFIG).open("rb") as source:
-        repository = tomllib.load(source)["repository"]["name"]
-    return {"repository": repository, "entries": {i.pop("name"): i for i in items}}
+    return {
+        "repository": repository["name"],
+        "overview": about,
+        "entries": {i.pop("name"): i for i in items},
+    }
 
 
 def shared_prefix(names: list[str]) -> str:

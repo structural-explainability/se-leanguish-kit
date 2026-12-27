@@ -313,6 +313,8 @@ def town(tmp_path_factory: pytest.TempPathFactory) -> Path:
         "lean-toolchain": Path("lean-toolchain").read_text(encoding="utf-8"),
         "reference/theory-reference.toml": CONFIG,
         "reference/predicates.toml": f"{entries}\n{skipped}",
+        "reference/leanguish.toml": 'schema = "se-leanguish"\n'
+        '[reading]\nstart = ["Town.Fair"]\n',
     }
     (folder / "reference").mkdir()
     for name, text in files.items():
@@ -422,6 +424,9 @@ def test_pages_follow_the_lean_files(town, tmp_path):
     assert entries["Town.Home"]["kind"] == "structure"
     assert entries["Town.Home"]["lean"].startswith("structure Home")
     assert not entries["Town.Home"]["reading"]
+
+    assert data["overview"]["start"] == ["Town.Fair"]
+    assert data["overview"]["buildsOn"] == []
 
     page = (tmp_path / "Town.html").read_text(encoding="utf-8")
     assert 'data-source="Town.lean"' in page

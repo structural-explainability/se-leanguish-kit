@@ -10,6 +10,24 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Added
+
+- Introduction to the theories, with a map of their dependencies
+  and instructions for reading Leanguish pages.
+- `tools/theory_map.py` generates the map from the theory repositories
+  and reports when it is out of date. A workflow runs the check every week.
+- Optional `reference/leanguish.toml` with an introduction, names to read first,
+  and names to highlight. A name that the tables do not list is reported.
+- `--scaffold` creates that file and never changes one that exists.
+- The first page of a repository shows its introduction, starting points,
+  highlighted names, and the theories that it builds on.
+
+### Planned
+
+- Readings of theorem statements that have an assumption before the colon.
+- Readings of structures, inductive types, and definitions that use `where`.
+- Readings of `∈`, `∪`, and `⊆` outside a quantifier.
+
 ---
 
 ## [0.9.0] - 2026-12-26
