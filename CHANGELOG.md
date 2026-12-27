@@ -10,6 +10,16 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Planned
+
+- Readings of theorem statements that have an assumption before the colon.
+- Readings of structures, inductive types, and definitions that use `where`.
+- Readings of `∈`, `∪`, and `⊆` outside a quantifier.
+
+---
+
+## [0.10.0] - 2026-12-27
+
 ### Added
 
 - Introduction to the theories, with a map of their dependencies
@@ -21,12 +31,6 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 - `--scaffold` creates that file and never changes one that exists.
 - The first page of a repository shows its introduction, starting points,
   highlighted names, and the theories that it builds on.
-
-### Planned
-
-- Readings of theorem statements that have an assumption before the colon.
-- Readings of structures, inductive types, and definitions that use `where`.
-- Readings of `∈`, `∪`, and `⊆` outside a quantifier.
 
 ---
 
@@ -203,7 +207,8 @@ git push origin :refs/tags/vX.Y.Z
 
 ## Links
 
-[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/structural-explainability/se-leanguish-kit/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.10.0
 [0.9.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.9.0
 [0.8.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.8.0
 [0.7.0]: https://github.com/structural-explainability/se-leanguish-kit/releases/tag/v0.7.0
