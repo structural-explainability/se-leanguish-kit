@@ -1,27 +1,61 @@
 #Requires -Version 7.3
 
 <#
-=================================
-rel.ps1 (SE LEANGUISH KIT)
-=================================
+============================================================
+SHARED STANDARD: DO NOT EDIT WITHOUT EXPLICIT AUTHORIZATION
+SOURCE: https://github.com/pup-pack/templates
+============================================================
+rel.ps1 (ALL SE LEAN REPOS)
+============================================================
 Updated: 2026-12-24
 
-Run the repository release-validation sequence.
-Build and validate the local Python distribution without publishing.
+WHY: Run every Lean release check before tagging a release.
+HOW: Run from the repository root in PowerShell 7.3 or later:
 
-Pre-checks:
-- .github/workflows/ci-python-zensical.yml
-- sit.ps1
+     .\rel.ps1
 
-Run with:
+REQ: Repository MUST contain a lint/ folder with its own Lean lint package.
+REQ: Keep this file identical in every SE Lean repository.
+OBS: It does not build or publish a local Python package. Python checks are
+     in sit.ps1.
+OBS: Pre-checks: .github/workflows/ci-lean.yml.
+OBS: Repositories that depend on other SE theory packages share the SE module
+     root, so leanchecker and axiom-audit cannot resolve the modules (step C).
+     The source scan runs instead, as in ci-lean.yml.
+OBS: Repositories without reference/theory-reference.toml are not theories.
+     The theory-reference steps (E and F) are skipped there.
+OBS: #Requires 7.3 because $PSNativeCommandUseErrorActionPreference needs it.
+
+As Needed:
+
+Windows PowerShell ERROR: Execution Policy / Not Digitally Signed
+When running a PowerShell script (.ps1) on Windows, you may see:
+
+File cannot be loaded because it is not digitally signed.
+You cannot run this script on the current system.
+
+If you have reviewed the script and trust its source,
+you can temporarily allow it to run in the current PowerShell session.
+
+Run:
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Then:
 
 .\rel.ps1
-.\sit.ps1
 #>
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $PSNativeCommandUseErrorActionPreference = $true
+
+# Axiom audit repository configuration
+# To update the tool later:
+# 1. Change the tag below; C2 re-clones when the checked-out tag differs.
+# 2. Update ci-lean.yml as needed.
+$AxiomAuditURL = "https://github.com/leanprover-community/axiom-audit.git"
+$AxiomAuditBranch = "v0.1.2"
 
 function Invoke-Step {
     param(
@@ -41,14 +75,38 @@ function Invoke-Step {
     Write-Host "============================================================"
     Write-Host $Command
 
-    & $Script
+   & $Script
+}
+
+# ============================================================
+# === A) Update environment ===
+# ============================================================
+
+Invoke-Step "A0) Update elan" "elan self update" {
+    elan self update
+    elan --version
+}
+
+Invoke-Step "A1) Update Lean dependencies" "lake update" {
+    lake update
+}
+
+Invoke-Step "A2) Lean and lake versions" "lean --version; lake --version" {
+    lean --version
+    lake --version
+}
+
+Invoke-Step "A3) Clean Lean build output" "lake clean" {
+    # WHY: Remove stale .olean files from renamed or deleted modules and from
+    #      older toolchains. Otherwise leanchecker (C1) can fail on an orphaned
+    #      file with "incompatible header".
+    lake clean
 }
 
 # ============================================================
 # === B) Lean build and tests ===
 # ============================================================
 
-# WHY: sit.ps1 skips the Lean reading tests until the Lean code is built.
 Invoke-Step "B1) Build Lean library" "lake build --wfail" {
     lake build --wfail
 }
@@ -57,20 +115,116 @@ Invoke-Step "B2) Run Lean tests" "lake test" {
     lake test
 }
 
+Invoke-Step "B3) Run Lean linter" "cd lint; lake update; lake lint" {
+    Push-Location (Join-Path $PSScriptRoot "lint")
+    try {
+        lake update
+        lake lint
+    }
+    finally {
+        Pop-Location
+    }
+}
+
 # ============================================================
-# === C) Check local package command surface ===
+# === C) Check lean and SE project files ===
 # ============================================================
 
-Invoke-Step `
-    "C1) Confirm public command is installed" `
-    "uv run se-leanguish-kit --help" {
-    uv run se-leanguish-kit --help
+# WHY: lake-manifest.json lists the packages this repo uses. Folders in
+#      .lake/packages can be left over from dependencies it no longer has.
+$manifestPath = Join-Path $PSScriptRoot "lake-manifest.json"
+$hasSeDependencies = $false
+
+if (Test-Path -LiteralPath $manifestPath) {
+    $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+    $seDependencies = @($manifest.packages | Where-Object { $_.name -match '^«?se-theory-' })
+    $hasSeDependencies = $seDependencies.Count -gt 0
+}
+
+Invoke-Step "C1) Run Lean env checker" "lake env leanchecker SE SETest" {
+    if ($hasSeDependencies) {
+        Write-Host "SKIPPED: this repo depends on other SE theory packages that share the SE module root; leanchecker cannot resolve their modules."
+        return
+    }
+
+    lake env leanchecker SE SETest
 }
 
 Invoke-Step `
-    "C2) Confirm the installed version is reported" `
-    "uv run se-leanguish-kit --version" {
-    uv run se-leanguish-kit --version
+    "C2) Audit axioms" `
+    "axiom-audit --allow propext,Classical.choice,Quot.sound" {
+    # WHY: Audit compiled declarations against the permitted axioms.
+    #      Keep the allowlist consistent with ci-lean.yml C3.
+    if ($hasSeDependencies) {
+        Write-Host "This repo depends on other SE theory packages that share the SE module root; axiom-audit cannot resolve their modules."
+        Write-Host "Falling back to a source scan for axiom declarations and native_decide."
+
+        $scanRoots = @(
+            @(
+                (Join-Path $PSScriptRoot "SE")
+                (Join-Path $PSScriptRoot "SETest")
+            ) | Where-Object { Test-Path -LiteralPath $_ }
+        )
+
+        if ($scanRoots.Count -eq 0) {
+            Write-Host "No SE or SETest folder found to scan."
+            return
+        }
+
+        $hits = @(
+            Get-ChildItem -LiteralPath $scanRoots -Filter "*.lean" -File -Recurse |
+                Select-String -CaseSensitive -Pattern '^\s*(?:(?:public|private|protected|noncomputable)\s+)*axiom\b|native_decide'
+        )
+
+        if ($hits.Count -gt 0) {
+            foreach ($hit in $hits) {
+                Write-Host "$($hit.Path):$($hit.LineNumber): $($hit.Line.Trim())"
+            }
+            throw "Found axiom declarations or native_decide in source."
+        }
+
+        Write-Host "No axiom declarations or native_decide found in SE and SETest source."
+        return
+    }
+
+    $auditDir = Join-Path $PSScriptRoot ".lake\axiom-audit"
+
+    # WHY: Re-clone when the checked-out tag is not the pinned tag, so changing
+    #      $AxiomAuditBranch cannot leave a stale audit tool in place.
+    if (Test-Path -LiteralPath $auditDir) {
+        $currentTags = @(git -C $auditDir tag --points-at HEAD)
+        if ($currentTags -notcontains $AxiomAuditBranch) {
+            Remove-Item -LiteralPath $auditDir -Recurse -Force
+        }
+    }
+
+    if (-not (Test-Path -LiteralPath $auditDir)) {
+        git -c advice.detachedHead=false clone --depth 1 --branch $AxiomAuditBranch $AxiomAuditURL $auditDir
+    }
+
+    Copy-Item `
+        -LiteralPath (Join-Path $PSScriptRoot "lean-toolchain") `
+        -Destination (Join-Path $auditDir "lean-toolchain") `
+        -Force
+
+    Push-Location $auditDir
+    try {
+        lake build
+    }
+    finally {
+        Pop-Location
+    }
+
+    $auditExecutable = if ($IsWindows) {
+        "axiom-audit.exe"
+    }
+    else {
+        "axiom-audit"
+    }
+
+    $auditPath = Join-Path $auditDir ".lake/build/bin/$auditExecutable"
+
+    lake env $auditPath --allow propext,Classical.choice,Quot.sound
 }
 
 # ============================================================
@@ -89,95 +243,80 @@ Invoke-Step "D3) Check Markdown with markdownlint" "npx markdownlint-cli2" {
     npx markdownlint-cli2
 }
 
-# ============================================================
-# === E) Architectural and code-health checks ===
-# ============================================================
+# WHY: Only theory repositories declare a theory reference.
+$theoryReference = Join-Path $PSScriptRoot "reference/theory-reference.toml"
 
-Invoke-Step `
-    "E1) Check import layers" `
-    "uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter" {
-    $oldPythonPath = $env:PYTHONPATH
+if (Test-Path -LiteralPath $theoryReference -PathType Leaf) {
+    # ============================================================
+    # === E) Theory-reference inspection ===
+    # ============================================================
 
-    try {
-        $env:PYTHONPATH = "src"
-        uvx --python 3.13 --from import-linter lint-imports --config .github/.importlinter
+    Invoke-Step `
+        "E1) Inspect resolved theory-reference declarations" `
+        "uvx se-theory-reference-kit@latest inspect" {
+        uvx se-theory-reference-kit@latest inspect
     }
-    finally {
-        $env:PYTHONPATH = $oldPythonPath
+
+    # ============================================================
+    # === F) Final theory-reference generation and validation ===
+    # ============================================================
+
+    Invoke-Step `
+        "F1) Regenerate reference JSON artifacts" `
+        "uvx se-theory-reference-kit@latest export" {
+        uvx se-theory-reference-kit@latest export
+    }
+
+    Invoke-Step `
+        "F2) Rebuild generated reference catalog" `
+        "uvx se-theory-reference-kit@latest catalog" {
+        uvx se-theory-reference-kit@latest catalog
+    }
+
+    Invoke-Step `
+        "F3) Confirm generated JSON artifacts are current" `
+        "uvx se-theory-reference-kit@latest export --check" {
+        uvx se-theory-reference-kit@latest export --check
+    }
+
+    Invoke-Step `
+        "F4) Confirm generated reference catalog is current" `
+        "uvx se-theory-reference-kit@latest catalog --check" {
+        uvx se-theory-reference-kit@latest catalog --check
+    }
+
+    Invoke-Step `
+        "F5) Validate reference artifacts" `
+        "uvx se-theory-reference-kit@latest validate" {
+        uvx se-theory-reference-kit@latest validate
+    }
+
+    Invoke-Step `
+        "F6) Run strict reference validation" `
+        "uvx se-theory-reference-kit@latest validate --strict" {
+        uvx se-theory-reference-kit@latest validate --strict
+    }
+
+    Invoke-Step `
+        "F7) Inspect final resolved declarations" `
+        "uvx se-theory-reference-kit@latest inspect" {
+        uvx se-theory-reference-kit@latest inspect
+    }
+
+    Invoke-Step "F8) Stage final generated artifacts" "git add -A" {
+        git add -A
     }
 }
-
-Invoke-Step `
-    "E2) Find dead code" `
-    "uvx --with-editable . vulture src/se_leanguish_kit" {
-    # WHY: Vulture exit code 3 reports potentially unused code.
-    #      Treat findings as advisory and fail on execution errors.
-    $oldNativeErrorPreference = $PSNativeCommandUseErrorActionPreference
-
-    try {
-        $PSNativeCommandUseErrorActionPreference = $false
-
-        uvx --with-editable . vulture src/se_leanguish_kit
-        $exitCode = $LASTEXITCODE
-    }
-    finally {
-        $PSNativeCommandUseErrorActionPreference = $oldNativeErrorPreference
-    }
-
-    if ($exitCode -notin @(0, 3)) {
-        throw "Vulture failed with exit code $exitCode."
-    }
-
-    if ($exitCode -eq 3) {
-        Write-Host "Vulture reported potentially unused code."
-        Write-Host "Release validation will continue."
-    }
-}
-
-Invoke-Step `
-    "E3) Report complexity of C or worse" `
-    "uvx radon cc src/se_leanguish_kit -s -a -n C" {
-    uvx radon cc src/se_leanguish_kit -s -a -n C
-}
-
-Invoke-Step `
-    "E4) Report raw code metrics" `
-    "uvx radon raw src/se_leanguish_kit -j" {
-    uvx radon raw src/se_leanguish_kit -j |
-        uv run python -c @'
-import json
-import sys
-
-data = json.load(sys.stdin)
-keys = ("loc", "lloc", "sloc", "comments", "multi", "blank", "single_comments")
-
-for key in keys:
-    total = sum(file[key] for file in data.values())
-    print(f"{key.upper()}: {total}")
-'@
-}
-
-# ============================================================
-# === F) Build and validate distribution artifacts ===
-# ============================================================
-
-Invoke-Step "F1) Build source and wheel distributions" "uv build" {
-    uv build
-}
-
-Invoke-Step "F2) Check distribution metadata" "uvx twine check dist/*" {
-    uvx twine check dist/*
+else {
+    Write-Host ""
+    Write-Host "SKIPPED: E and F theory-reference steps; this repo has no reference/theory-reference.toml."
 }
 
 # ============================================================
 # === R) Repository status ===
 # ============================================================
 
-Invoke-Step "R1) Stage final changes" "git add -A" {
-    git add -A
-}
-
-Invoke-Step "R2) Show repository status" "git status --short" {
+Invoke-Step "R1) Show repository status" "git status --short" {
     git status --short
 }
 

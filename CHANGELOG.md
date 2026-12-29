@@ -10,6 +10,11 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 ## [Unreleased]
 
+### Changed
+
+- Updated the shared project files with `pup-up`.
+- Docs deployment uses no caches, so that old files are never published.
+
 ### Planned
 
 - Readings of theorem statements that have an assumption before the colon.

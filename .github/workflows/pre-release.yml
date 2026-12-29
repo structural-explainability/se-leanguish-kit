@@ -4,7 +4,7 @@
 # ============================================================
 # .github/workflows/pre-release.yml (ALL-PY-SRC-PYPI-REPOS)
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-24
 #
 # WHY: Validate tagged Python package artifacts before release.
 # REQ: Reusable by PyPI package repositories.
@@ -60,6 +60,13 @@ jobs:
           uv --version
           uv run python --version
         # WHY: Version output makes release logs easier to debug.
+
+      - name: A5) Verify tag matches repository versions (SE repositories only)
+        if: github.ref_type == 'tag' && hashFiles('SE_MANIFEST.toml', 'SE-MANIFEST.toml') != ''
+        run: uvx se-manifest-schema@latest check-version --require-tag
+        # WHY: PyPI never allows a version number to be reused.
+        #      Stop a wrong tag before anything is built or published.
+        # OBS: Skipped when the project root has no SE manifest.
 
       # ============================================================
       # B) BASELINE CHECKS: Build while git is pristine
