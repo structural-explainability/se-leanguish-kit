@@ -15,6 +15,7 @@ Add `--write` to update the page.
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import re
 import sys
 import tomllib
 from typing import Any
@@ -99,6 +100,20 @@ def replaced(page: str, block: str) -> str:
     return before + block + after
 
 
+def without_table_spacing(page: str) -> str:
+    """Remove the spacing that lines up table columns.
+
+    WHY: An editor may align the columns when it saves the page. The map is
+         still right, so the check must not fail.
+    """
+    lines = page.split("\n")
+    for index, line in enumerate(lines):
+        if line.startswith("|"):
+            line = re.sub(r" *\| *", "|", line)
+            lines[index] = re.sub(r"-{3,}", "---", line)
+    return "\n".join(lines)
+
+
 def main() -> int:
     """Check the page, or update it with `--write`."""
     parser = argparse.ArgumentParser(description="Check or update the theory map.")
@@ -117,7 +132,7 @@ def main() -> int:
         return 1
     page = PAGE.read_text(encoding="utf-8")
     current = replaced(page, draw(found))
-    if current == page:
+    if without_table_spacing(current) == without_table_spacing(page):
         print("The theory map matches the repositories.")
         return 0
     if args.write:

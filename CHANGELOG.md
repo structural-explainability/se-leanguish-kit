@@ -14,6 +14,12 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 
 - Updated the shared project files with `pup-up`.
 - Docs deployment uses no caches, so that old files are never published.
+- The theory map check ignores the spacing that lines up table columns.
+
+### Fixed
+
+- The theory map shows that Structural Explainability also builds on Persistence,
+  Structural Assurability, and Operational Identity.
 
 ### Planned
 

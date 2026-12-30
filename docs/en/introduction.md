@@ -96,6 +96,9 @@ flowchart TB
     neutral_substrate --> common_ground
     neutral_substrate --> structural_explainability
     identity_regimes --> structural_explainability
+    persistence --> structural_explainability
+    structural_assurability --> structural_explainability
+    operational_identity --> structural_explainability
     individuation -. related .- coreference
     neutral_substrate -. related .- interpretive_kernel
     transformation -. related .- interpretive_kernel
@@ -113,7 +116,7 @@ flowchart TB
 | [Interpretive Kernel](https://structural-explainability.github.io/se-theory-interpretive-kernel/leanguish/) | None | Neutral Substrate, Transformation |
 | [Neutral Substrate](https://structural-explainability.github.io/se-theory-neutral-substrate/leanguish/) | None | None |
 | [Common Ground](https://structural-explainability.github.io/se-theory-common-ground/leanguish/) | Neutral Substrate | None |
-| [Structural Explainability](https://structural-explainability.github.io/se-theory-structural-explainability/leanguish/) | Neutral Substrate, Identity Regimes | None |
+| [Structural Explainability](https://structural-explainability.github.io/se-theory-structural-explainability/leanguish/) | Neutral Substrate, Identity Regimes, Persistence, Structural Assurability, Operational Identity | None |
 | [Structural Assurability](https://structural-explainability.github.io/se-theory-structural-assurability/leanguish/) | None | None |
 
 <!-- END GENERATED THEORY MAP -->
@@ -140,11 +143,11 @@ It follows the Lean closely, so it can sound more formal than ordinary English.
 
 Each entry keeps three sources apart.
 
-| Row | What it is |
-| --- | --- |
+| Row         | What it is                                                 |
+| ----------- | ---------------------------------------------------------- |
 | Description | A short explanation from the repository's reference tables |
-| Leanguish | A reading produced from the Lean by fixed rules |
-| Lean | The original, which is authoritative |
+| Leanguish   | A reading produced from the Lean by fixed rules            |
+| Lean        | The original, which is authoritative                       |
 
 “Not yet available” means that the reading rules do not cover that entry yet.
 Its description and its Lean are still shown.

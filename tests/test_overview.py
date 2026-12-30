@@ -137,3 +137,14 @@ def test_theory_map_separates_lean_from_declared():
     assert tool["replaced"](page, block) == f"Before\n{block}\nAfter\n"
     with pytest.raises(ValueError, match="markers"):
         tool["replaced"]("No markers", block)
+
+
+def test_theory_map_check_ignores_table_spacing():
+    tool = runpy.run_path("tools/theory_map.py")
+    plain = tool["without_table_spacing"]
+    compact = "| Theory | Builds on |\n| --- | --- |\n| Town | Road |"
+    aligned = "| Theory | Builds on |\n| ------ | --------- |\n| Town   | Road      |"
+    assert plain(aligned) == plain(compact)
+    assert plain(aligned.replace("Road ", "River")) != plain(compact)
+    # Spacing outside a table still counts.
+    assert plain("    a --> b") != plain("a --> b")
