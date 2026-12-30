@@ -99,6 +99,7 @@ flowchart TB
     persistence --> structural_explainability
     structural_assurability --> structural_explainability
     operational_identity --> structural_explainability
+    common_ground --> structural_explainability
     individuation -. related .- coreference
     neutral_substrate -. related .- interpretive_kernel
     transformation -. related .- interpretive_kernel
@@ -116,7 +117,7 @@ flowchart TB
 | [Interpretive Kernel](https://structural-explainability.github.io/se-theory-interpretive-kernel/leanguish/) | None | Neutral Substrate, Transformation |
 | [Neutral Substrate](https://structural-explainability.github.io/se-theory-neutral-substrate/leanguish/) | None | None |
 | [Common Ground](https://structural-explainability.github.io/se-theory-common-ground/leanguish/) | Neutral Substrate | None |
-| [Structural Explainability](https://structural-explainability.github.io/se-theory-structural-explainability/leanguish/) | Neutral Substrate, Identity Regimes, Persistence, Structural Assurability, Operational Identity | None |
+| [Structural Explainability](https://structural-explainability.github.io/se-theory-structural-explainability/leanguish/) | Neutral Substrate, Identity Regimes, Persistence, Structural Assurability, Operational Identity, Common Ground | None |
 | [Structural Assurability](https://structural-explainability.github.io/se-theory-structural-assurability/leanguish/) | None | None |
 
 <!-- END GENERATED THEORY MAP -->
