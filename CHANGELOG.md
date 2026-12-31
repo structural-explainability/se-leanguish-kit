@@ -15,6 +15,7 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
 - Updated the shared project files with `pup-up`.
 - Docs deployment uses no caches, so that old files are never published.
 - The theory map check ignores the spacing that lines up table columns.
+- Streamlined CHANGELOG.md.
 
 ### Fixed
 
@@ -134,56 +135,45 @@ The following procedure applies when preparing a release.
 1.2. `CITATION.cff`: update version and date-released
 1.3. `pyproject.toml`: update [tool.hatch] `version.fallback-version`
 
-### Task 2. Set up and Validate
+### Task 2. Set Up & Validate
 
-On Windows, tool updates and Markdown checks are recommended.
-
-```shell
-git update-git-for-windows
-uv self update
-
-npx markdownlint-cli2 --fix
-
-# check complexity; no output is good
-uvx radon cc src/se_leanguish_kit -s -a -n C
-```
-
-GitHub Actions updates and pinning to specific vx.y.z SHAs are required.
-The resulting GitHub configuration requires a security audit.
-Informational/ignored and some suppressed are fine.
+NOTE: These commands will update key project support
+files to those maintained by the PUP pack projects
+and get the project situated for pushing or releasing.
+Informational and suppressed security findings are fine.
+To run steps one at a time,
+see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ```shell
-uvx gha-tools@latest autoupdate --pin=all -s specific --write .github/workflows
-uvx zizmor@latest .github/
+# Optional - helps with frequent uvx calls.
+$env:GITHUB_TOKEN = gh auth token
+
+# Update supporting files.
+uvx pup-up@latest --write
+
+# Get project situated for pushing.
+uvx pup-sit@latest
+
+# Test the CUSTOM built package.
+uvx --from (Get-Item dist/*.whl).FullName se-leanguish-kit --version
 ```
 
-Release setup follows these checks.
-On macOS and Linux, the setup command is `bash sit.sh`.
+If `pup-sit` stops, fix the problem it shows and run it again.
+Optional: Check the docs (CTRL+C to quit).
 
-On Windows, the following command enables running the .ps1 files from the GH repo
-in the current terminal.
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```shell
+uv run python -m zensical serve
 ```
+
+Then run the checks for this project.
 
 ```shell
 ./rel.ps1
+
 uv sync --reinstall-package se-leanguish-kit
-./sit.ps1
-uvx cffconvert --validate
-uvx --with packaging validate-pyproject pyproject.toml
+
 uvx se-manifest-schema validate-manifest --strict
 ```
-
-After successful validation, the distribution checks are required.
-
-```shell
-uv build
-uvx twine check dist/*
-```
-
-The script must complete successfully before the next step.
 
 ### Task 3. Commit, push, and tag
 
@@ -194,10 +184,26 @@ git push -u origin main
 ```
 
 The GitHub Actions runs must succeed before tagging.
+The following commands are the equivalent of:
 
 ```shell
-git tag vX.Y.Z -m "X.Y.Z"
-git push origin vX.Y.Z
+# git tag vX.Y.Z -m "X.Y.Z"
+# git push origin vX.Y.Z
+```
+
+```shell
+uvx pup-check@latest
+if ($LASTEXITCODE -ne 0) { throw "Repository validation failed" }
+
+$version = uv run --no-sync python -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['tool']['hatch']['version']['fallback-version'])"
+if ($LASTEXITCODE -ne 0 -or -not $version) { throw "Cannot read project version" }
+
+$tag = "v$version"
+
+git tag -a $tag -m $version
+if ($LASTEXITCODE -ne 0) { throw "Tag creation failed" }
+
+git push origin $tag
 ```
 
 ### Task 4. After tagging, verify tag consistency
@@ -209,7 +215,12 @@ uvx se-manifest-schema check-version --require-tag
 This check compares the citation version with the pushed Git tag.
 It requires the tag to have been pushed.
 
-## Only As Needed (delete a tag)
+## Delete an Incorrect Tag (Only As Needed)
+
+Use only to correct an erroneous tag, not to retry a failed workflow.
+Do not reuse versions already published to PyPI or archived by Zenodo.
+Do not delete a tag after its version is on PyPI.
+Release a new version instead.
 
 ```shell
 git tag -d vX.Y.Z

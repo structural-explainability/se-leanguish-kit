@@ -3,8 +3,10 @@
 # SOURCE: https://github.com/pup-pack/templates
 # ============================================================
 # .github/workflows/ci-lean.yml (ALL-SE-LEAN-REPOS)
+# REQ: To keep local changes, add CUSTOM to the line above.
+#      pup-up will then skip updates to this file.
 # ============================================================
-# Updated: 2026-12-23
+# Updated: 2026-12-31
 #
 # WHAT: Builds the Lean project from its current source, then checks the
 #       compiled proofs, the axioms they use, and the project metadata.
